@@ -25,7 +25,7 @@
   --bg:#EDF0F5; --surface:#FFFFFF; --surface2:#F3F5F9; --fg:#0F1B2D; --fg2:#42536B; --fg3:#63748C;
   --line:#DCE2EB; --line2:#B4C0D2; --accent:#1D55C7; --accent-fg:#FFFFFF; --accent-soft:#E3ECFB;
   --cover:#12284A; --cover2:#0C1C36; --cover-fg:#FFFFFF; --cover-mute:#9FB1CC; --gold:#E0BA6A; --bar:#FFFFFF;
-  --sim:#0A6C80; --sim-soft:#DDF1F5; --ok:#117A3D; --ok-soft:#DFF3E6; --warn:#9A5B00; --warn-soft:#FBEFD5; --bad:#B42318; --bad-soft:#FBE4E1;
+  --s1:#257de0; --s2:#f47230; --sim:#0A6C80; --sim-soft:#DDF1F5; --ok:#117A3D; --ok-soft:#DFF3E6; --warn:#9A5B00; --warn-soft:#FBEFD5; --bad:#B42318; --bad-soft:#FBE4E1;
   --paper:#FCFCFA; --paper2:#EEF0ED; --ink:#14181D; --rule:#2B3139; --paper-sim:#D8EDF1; --paper-mute:#6B737D;
   --font:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
   --cond:'Barlow Semi Condensed','Barlow',system-ui,sans-serif;
@@ -34,12 +34,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#09111D; --surface:#111D2E; --surface2:#172639; --fg:#E6EDF7; --fg2:#B1BFD3; --fg3:#8497B1;
   --line:#22344C; --line2:#47617F; --accent:#7FAAFF; --accent-fg:#08111F; --accent-soft:#17305B; --cover:#0E2038; --cover2:#08142A; --bar:#0F1A2B;
-  --sim:#62C6D8; --sim-soft:#11323B; --ok:#5ED18A; --ok-soft:#10301F; --warn:#F0B652; --warn-soft:#3A2A0C; --bad:#FF8A80; --bad-soft:#3E1714;
+  --s1:#338ced; --s2:#e76624; --sim:#62C6D8; --sim-soft:#11323B; --ok:#5ED18A; --ok-soft:#10301F; --warn:#F0B652; --warn-soft:#3A2A0C; --bad:#FF8A80; --bad-soft:#3E1714;
   --paper:#E9EAE6; --paper2:#D9DBD5; --ink:#101317; --rule:#2F353C; --paper-sim:#C7E2E8; --paper-mute:#59616B; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#09111D; --surface:#111D2E; --surface2:#172639; --fg:#E6EDF7; --fg2:#B1BFD3; --fg3:#8497B1;
   --line:#22344C; --line2:#47617F; --accent:#7FAAFF; --accent-fg:#08111F; --accent-soft:#17305B; --cover:#0E2038; --cover2:#08142A; --bar:#0F1A2B;
-  --sim:#62C6D8; --sim-soft:#11323B; --ok:#5ED18A; --ok-soft:#10301F; --warn:#F0B652; --warn-soft:#3A2A0C; --bad:#FF8A80; --bad-soft:#3E1714;
+  --s1:#338ced; --s2:#e76624; --sim:#62C6D8; --sim-soft:#11323B; --ok:#5ED18A; --ok-soft:#10301F; --warn:#F0B652; --warn-soft:#3A2A0C; --bad:#FF8A80; --bad-soft:#3E1714;
   --paper:#E9EAE6; --paper2:#D9DBD5; --ink:#101317; --rule:#2F353C; --paper-sim:#C7E2E8; --paper-mute:#59616B; color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -202,6 +202,45 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
   #stats table.grid td.n,#stats table.grid th.n{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* statistiche ed esportazioni */
+.statbar{margin-bottom:16px;padding:14px 16px}
+.sfg{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;align-items:end}
+@media(max-width:620px){.sfg{grid-template-columns:1fr 1.25fr 1fr;gap:8px}.statbar select{padding:9px 6px;font-size:14px}}
+.sfi{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.statbar select{min-width:0;width:100%}
+#sf-info{font-size:14px}
+.chart text{fill:var(--fg3);font-size:15px;font-family:var(--font)}.chart .gridl{stroke:var(--line);stroke-width:1}
+.chart .hit{fill:transparent}.chart .hit:hover{fill:var(--accent-soft);opacity:.55}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hb,.mt{display:grid;grid-template-columns:minmax(74px,22%) 1fr auto;gap:10px;align-items:center;padding:5px 6px;border-radius:8px;font-size:14px}
+.hb[data-pick]{cursor:pointer}.hb[data-pick]:hover{background:var(--surface2)}.hb.sel{background:var(--accent-soft)}
+.hl{font-family:var(--mono);font-size:13px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}.ht i{display:block;height:100%;background:var(--s1);border-radius:5px}
+.hv{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}.hv small{color:var(--fg3);font-size:12px;margin-left:4px}
+.mt{grid-template-columns:minmax(120px,34%) 1fr auto}
+#tip{position:fixed;z-index:80;pointer-events:none;background:var(--surface);color:var(--fg);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.5;box-shadow:0 6px 22px rgba(0,0,0,.18);max-width:240px}
+#tip[hidden]{display:none}
+#tip i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}#tip span{color:var(--fg3)}
+.exp{margin-top:16px}.exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.exg{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.exg b{font-family:var(--cond);font-size:17px;font-weight:600}.exg .muted{font-size:13px}.exrow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.exrow label.f select{min-height:36px;padding:6px 8px}
+#ex-out{margin-top:14px}.cvtxt{white-space:pre-wrap;font-family:var(--mono);font-size:13px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px;overflow-x:auto}
+#printarea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{color-scheme:light;--bg:#fff;--surface:#fff;--surface2:#F3F5F9;--fg:#000;--fg2:#222;--fg3:#444;--line:#999;--line2:#777}
+  body.printing>*:not(#printarea){display:none!important}
+  body.printing{background:#fff}
+  body.printing #printarea{display:block}
+  #printarea .pbreak{break-after:page;page-break-after:always}
+  #printarea .sheet{overflow:visible;border:0}
+  #printarea table.icao{zoom:.7}
+  #printarea .prh{font:600 13px var(--font);margin:0 0 8px}
+  #printarea .cvprint{white-space:pre-wrap;font:14px/1.5 var(--mono)}
+  #printarea table.plist{min-width:0;font-size:11px}#printarea table.plist td,#printarea table.plist th{padding:3px 6px;font-size:11px;position:static}
+}
 </style>
 
 <header class="top"><div class="in">
@@ -271,6 +310,7 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
   </section>
 
   <section id="stats" hidden></section>
+  <div id="tip" hidden></div>
 
   <section id="import" hidden>
     <div class="addgrid">
@@ -357,6 +397,7 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
   </section>
 </main>
 </div>
+<div id="printarea" aria-hidden="true"></div>
 
 <script>
 //#CORE-START
@@ -694,99 +735,180 @@ $('#vprev').addEventListener('click',()=>{vpage--;renderVoli();}); $('#vnext').a
 
 /* ---------- statistiche ---------- */
 function niceMax(v){ const p=Math.pow(10,Math.floor(Math.log10(v))); for(const m of [1,2,2.5,5,10]) if(m*p>=v) return m*p; return v; }
-function chartYears(rowsY){
-  const W=720,H=300,L=46,R=10,T=14,B=30, max=niceMax(Math.max(...rowsY.map(r=>(r.cmd+r.co+r.oth)/60))), bw=(W-L-R)/rowsY.length;
-  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ore per anno, comando e co-pilota" style="width:100%;height:auto">`;
-  for(let i=0;i<=4;i++){ const v=max*i/4, y=T+(H-T-B)*(1-i/4); s+=`<line class="gridl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${Math.round(v)}</text>`; }
-  rowsY.forEach((r,i)=>{ const x=L+i*bw+bw*0.15, w=bw*0.7, sc=(H-T-B)/max/60; let yb=H-B;
-    [['barFO',r.co,'co-pilota'],['barCA',r.cmd,'comando'],['barN',r.oth,'dual / altro']].forEach(([cls,v,lab])=>{ if(!v) return; const h=v*sc; yb-=h; s+=`<rect class="${cls}" x="${x}" y="${yb}" width="${w}" height="${h}"><title>${r.y} ${lab} ${fmt(v)}</title></rect>`; });
-    s+=`<text x="${x+w/2}" y="${H-10}" text-anchor="middle">${String(r.y).slice(2)}</text>`; });
+/* ---------- statistiche ---------- */
+let stF=(()=>{ const o=store.get('lb_statf',{}); return {y:String(o.y||''),t:String(o.t||''),r:String(o.r||'')}; })();
+const ROLES={P1:'Comando',Co:'Co-pilota',Dual:'Dual'};
+let STR=[];
+function statRows(){
+  const R=[]; let cur='';
+  pagesAll.forEach((p,pi)=>p.items.forEach(it=>{
+    if(it.k==='H'){ const h=it.h, m=metrics(it), d=h.date||h.sdate; if(d) cur=isoFromDmy(d); if(!cur) return;
+      R.push({pi,iso:cur,ty:h.make||'',from:h.dplace||'',to:h.aplace||'',reg:h.reg||'',m,sum:!h.dplace&&!!h.tot,sim:!m.tot&&!!m.sim}); }
+    else if(it.k==='F'){ const f=it.f; R.push({pi,iso:f.d,ty:typeName(f.ac),from:icao(f.from),to:icao(f.to),reg:f.reg,m:metrics(it),sum:false,sim:false}); }
+    else if(it.k==='S'){ R.push({pi,iso:it.d,ty:'',from:'',to:'',reg:'',m:metrics(it),sum:false,sim:true}); } }));
+  R.forEach(r=>{ const m=r.m; r.role=(m.p1+m.p1us)>0?'P1':m.cop>0?'Co':m.dual>0?'Dual':''; });
+  return R;
+}
+const stPick=(rows,f,skipT)=>rows.filter(r=>(!f.y||r.iso.slice(0,4)===f.y)&&(skipT||!f.t||r.ty===f.t)&&(!f.r||r.role===f.r));
+const stSum=rows=>{ const z=Z(); rows.forEach(r=>addTo(z,r.m)); return z; };
+const isFlt=r=>!r.sim&&!r.sum&&r.m.tot>0;
+const hrs=m=>Math.round(m/60);
+function colChart(cats,ser,aria){
+  const W=720,H=270,L=44,R=6,T=10,B=26, tots=cats.map((_,i)=>ser.reduce((a,s)=>a+s.v[i],0)), max=niceMax(Math.max(1,...tots)/60), bw=(W-L-R)/cats.length, sc=(H-T-B)/max/60, ev=Math.ceil(cats.length/14);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}" style="width:100%;height:auto">`;
+  for(let i=0;i<=4;i++){ const y=T+(H-T-B)*(1-i/4); s+=`<line class="gridl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${Math.round(max*i/4)}</text>`; }
+  cats.forEach((c,i)=>{ const x=L+i*bw+bw*0.14, w=bw*0.72; let yb=H-B;
+    ser.forEach(se=>{ const v=se.v[i]; if(!v) return; const h=Math.max(1.5,v*sc); yb-=h; s+=`<rect fill="${se.c}" stroke="var(--surface)" stroke-width="1.5" rx="2" x="${x}" y="${yb}" width="${w}" height="${h}"/>`; });
+    if(i%ev===0) s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${esc(c.l)}</text>`;
+    const tip=`<b>${esc(c.t)}</b><br>`+(ser.map(se=>se.v[i]?`<i style="background:${se.c}"></i>${esc(se.n)} ${fmt(se.v[i])}<br>`:'').join(''))+`<span>Totale ${fmt(tots[i])}</span>`;
+    s+=`<rect class="hit" data-tip="${esc(tip)}" x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}"/>`; });
   return s+'</svg>';
 }
-function renderStats(){
-  const tot=pageTotals(), ht=histTotals(true), htc=histTotals(), htc0=(noCrew=true,histTotals()), last=tot[tot.length-1].total, hist=tot[K+HIST_PAGES-1].total, PT=tot[K-1].total, histL=Object.assign({},hist), N=Object.assign({},last); for(const k in N){ N[k]-=hist[k]; histL[k]-=PT[k]; }
-  const line=(lab,k,isTime=true)=>`<tr><td>${lab}</td><td class="n mono">${isTime?fmt(PT[k]):PT[k]}</td><td class="n mono">${isTime?fmt(histL[k]):histL[k]}</td><td class="n mono">${isTime?fmt(N[k]):N[k]}</td><td class="n mono"><b>${isTime?fmt(last[k]):last[k]}</b></td></tr>`;
-  // per anno (solo righe con rotta) e per tipo
-  const ys={}, ty={}; let nSum=0, hSum=0;
-  entries.forEach(e=>{ if(e.sum){ nSum++; hSum+=e.block; return; }
-    const y=e.iso.slice(0,4), o=ys[y]||(ys[y]={y,n:0,block:0,night:0,cmd:0,co:0,oth:0}); o.n++; o.block+=e.block; o.night+=e.night;
-    if(e.role==='P1'||e.role==='CA') o.cmd+=e.block; else if(e.role==='Co'||e.role==='FO') o.co+=e.block; else o.oth+=e.block;
-    const t=ty[e.type||'?']||(ty[e.type||'?']={n:0,b:0}); t.n++; t.b+=e.block; });
-  const rowsY=Object.values(ys).sort((a,b)=>a.y<b.y?-1:1);
-  // verifiche
-  const printed=HIST.printed, keys=HIST.printedKeys; let okPages=0, badPages=[];
-  for(let i=0;i<HIST_PAGES;i++){ const pg=ht[i].page, exp=printed[i];
-    const val=[pg.sel,pg.mel,pg.ses,pg.mes,pg.mp,pg.tot,pg.tod,pg.ton,pg.ldd,pg.ldn,pg.night,pg.ifr,pg.p1,pg.p1us,pg.cop,pg.dual,pg.ins,pg.sim];
-    if(val.every((v,j)=>v===exp[j])) okPages++; else badPages.push(i+1); }
-  const hc=ht[HIST_PAGES-1].total, carryOk=Object.keys(CARRY).every(k=>hc[k]===CARRY[k]);
-  const added=allFlights.filter(f=>f.gap), addM=Z(); added.forEach(f=>addTo(addM,metrics({k:'F',f})));
-  const addOk=['tot','mp','night','ifr','cop','tod','ton','ldd','ldn'].every(k=>histL[k]-htc[HIST_PAGES-1].total[k]===addM[k]);
-  noCrew=false; const hcc=htc0[HIST_PAGES-1].total, fixRows=[]; histPages.forEach(p=>p.items.forEach(it=>{ if(it.fix) fixRows.push(it); }));
-  const fixSum=fixRows.reduce((a,it)=>a+it.fix,0), fixBy={}; fixRows.forEach(it=>{ fixBy[it.h.make]=(fixBy[it.h.make]||0)+1; });
-  let eqN=0, cmdN=0, estN=0, chkN=0, stkN=0, cutTot=0, cutPC=0; const seatRows=[]; pagesAll.forEach(p=>p.items.forEach(it=>{
-    let n=0,blk=0,stk=null,sdc='',cmd=false; if(it.k==='F'){ n=crewN(it.f); blk=it.f.block; stk=it.f.stick; sdc=it.f.sdc; cmd=cmdK(it.f); } else if(it.k==='H'){ n=it.cn; blk=it.m.tot; stk=it.cx?it.cx[1]:null; sdc=it.cx?it.cx[2]:''; } else return;
-    if(n<=2) return; eqN++;
-    const s=seatT(blk,n,stk,sdc,cmd); cutTot+=blk-s;
-    if(cmd===true){ cmdN++; return; }
-    if(isChk(sdc)){ chkN++; return; }
-    if(it.k==='F'&&it.f.ca&&!isCmd(it.f)) estN++;
-    if(stk!=null&&stk>Math.round(blk*(n===3?2/3:1/2))) stkN++; }));
-  const edAll=[]; histPages.forEach(p=>p.items.forEach(it=>{ if(it.ed&&it.ed.src!=='paper'&&it.ed.src!=='cart') edAll.push(it); }));
-  const edRows=edAll.filter(it=>it.ed.src!=='user'), usrRows=edAll.filter(it=>it.ed.src==='user');
-  const dl=a=>a.reduce((x,it)=>x+it.m.tot-it.mr.tot,0), edDelta0=dl(edRows), usrDelta=dl(usrRows), edDelta=edDelta0+usrDelta;
-  const cartRows=[]; histPages.forEach(p=>p.items.forEach(it=>{ if(it.ed&&it.ed.src==='cart') cartRows.push(it); }));
-  const cartDelta=cartRows.reduce((x,it)=>x+it.m.tot-it.mr.tot,0), cartOld=cartRows.reduce((x,it)=>x+it.mr.tot,0), cartNew=cartRows.reduce((x,it)=>x+it.m.tot,0), cartSimOld=cartRows.reduce((x,it)=>x+it.mr.smin,0), cartSimNew=cartRows.reduce((x,it)=>x+it.m.smin,0);
-  const fixOk=hcc.tot-hc.tot===edDelta+cartDelta&&(hcc.sel+hcc.mel+hcc.mp)-(hc.sel+hc.mel+hc.mp)===edDelta+cartDelta;
-  const bpP=[], noRead=[]; paperPages.forEach(p=>{ let f=0,s=0; p.items.forEach(it=>{ if(it.k==='H'){ f+=it.mr.tot; s+=it.mr.smin; } });
-    const exp=hm(PAPER.printed[p.pn]), comp=f+(PAPER.nosim.includes(p.pn)?0:s);
-    if(f+s===0) noRead.push(p.pn); else if(comp!==exp) bpP.push({n:p.pn,comp,exp}); });
-  const okP=K-bpP.length-noRead.length;
-  const baseO=base.filter(f=>f.d<='2026-06-30'); const bc=baseO.filter(f=>f.ca), bf=baseO.filter(f=>!f.ca), sm=(a,k)=>a.reduce((x,f)=>x+f[k],0);
-  const chk=[['Record',baseO.length,1064,v=>String(v)],['Block CA',sm(bc,'block'),hm('4630:45'),fmt],['Block FO',sm(bf,'block'),hm('1953:14'),fmt],['Stick CA',sm(bc,'stick'),hm('4009:56'),fmt],['Stick FO',sm(bf,'stick'),hm('1813:51'),fmt]];
-    const unk=flights.filter(f=>f.apOk===false); const booked=allFlights.filter(f=>f.d<=LAST_BOOKED&&!f.gap);
-  const nFlights=entries.filter(e=>!e.sum).length;
-  $('#stats').innerHTML=`
+function hbars(items,opt={}){ // items [{l,v,txt,key,sel}]
+  const mx=Math.max(1,...items.map(i=>i.v));
+  return `<div class="hbl">`+items.map(i=>`<div class="hb${i.sel?' sel':''}"${i.key!=null?` data-pick="${esc(i.key)}" tabindex="0" role="button"`:''}><span class="hl">${esc(i.l)}</span><span class="ht"><i style="width:${Math.max(1.5,100*i.v/mx)}%"></i></span><span class="hv">${i.txt}</span></div>`).join('')+`</div>`;
+}
+function meter(lab,part,whole,txt){ const p=whole?100*part/whole:0; return `<div class="mt"><span class="hl">${lab}</span><span class="ht"><i style="width:${p}%"></i></span><span class="hv">${txt}</span></div>`; }
+function drawStats(){
+  const all=STR, f=stF, rows=stPick(all,f), S=stSum(rows), fl=rows.filter(isFlt);
+  const tx=[f.y,f.t,f.r?ROLES[f.r]:''].filter(Boolean).join(' · ')||'Tutto il logbook';
+  $('#sf-info').innerHTML=`<b>${esc(tx)}</b> · ${fl.length} voli · ${fmt(S.tot)}`;
+  // grafico ore per anno o per mese
+  let cats, cm, co, ot, ttl;
+  const yearsAll=[...new Set(all.map(r=>r.iso.slice(0,4)))].sort();
+  if(f.y){ cats=Array.from({length:12},(_,i)=>({l:['G','F','M','A','M','G','L','A','S','O','N','D'][i],t:['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'][i]+' '+f.y}));
+    cm=Array(12).fill(0); co=Array(12).fill(0); ot=Array(12).fill(0); ttl='Ore per mese · '+f.y;
+    rows.forEach(r=>{ if(!isFlt(r)) return; const k=+r.iso.slice(5,7)-1; if(r.m.p1+r.m.p1us) cm[k]+=r.m.p1+r.m.p1us; else if(r.m.cop) co[k]+=r.m.cop; else ot[k]+=r.m.tot; }); }
+  else { const ys=yearsAll.filter(y=>rows.some(r=>r.iso.slice(0,4)===y&&isFlt(r))); cats=ys.map(y=>({l:y.slice(2),t:y}));
+    cm=ys.map(()=>0); co=ys.map(()=>0); ot=ys.map(()=>0); ttl='Ore per anno';
+    rows.forEach(r=>{ if(!isFlt(r)) return; const k=ys.indexOf(r.iso.slice(0,4)); if(k<0) return; if(r.m.p1+r.m.p1us) cm[k]+=r.m.p1+r.m.p1us; else if(r.m.cop) co[k]+=r.m.cop; else ot[k]+=r.m.tot; }); }
+  const chart=cats.length?colChart(cats,[{n:'Comando',c:'var(--s1)',v:cm},{n:'Co-pilota',c:'var(--s2)',v:co},{n:'Dual e altro',c:'var(--fg3)',v:ot}],ttl):'<p class="muted">Nessun volo con questi filtri.</p>';
+  // per aereo (ignora il filtro aereo, per poterlo cambiare)
+  const byT={}; stPick(all,f,true).forEach(r=>{ if(!isFlt(r)||!r.ty) return; const o=byT[r.ty]||(byT[r.ty]={n:0,m:0}); o.n++; o.m+=r.m.tot; });
+  const tl=Object.entries(byT).sort((a,b)=>b[1].m-a[1].m), top=tl.slice(0,12);
+  const typ=hbars(top.map(([k,v])=>({l:k,v:v.m,txt:`${fmt(v.m)} <small>${v.n}</small>`,key:k,sel:f.t===k})))+(tl.length>12?`<p class="muted" style="font-size:13px;margin:8px 0 0">Altri ${tl.length-12} tipi nell'elenco Aereo.</p>`:'');
+  // rotte
+  const rt={}; fl.forEach(r=>{ if(!r.from||!r.to) return; const k=[r.from,r.to].sort().join('–'); const o=rt[k]||(rt[k]={n:0,m:0}); o.n++; o.m+=r.m.tot; });
+  const rl=Object.entries(rt).sort((a,b)=>b[1].n-a[1].n).slice(0,10);
+  const rte=rl.length?hbars(rl.map(([k,v])=>({l:k,v:v.n,txt:`${v.n} <small>${fmt(v.m)}</small>`}))):'<p class="muted">Nessuna rotta.</p>';
+  const dN=S.tod+S.ton, lN=S.ldd+S.ldn;
+  const mt=meter('Tempo di notte',S.night,S.tot,`${S.tot?Math.round(100*S.night/S.tot):0}% · ${fmt(S.night)}`)+meter('Decolli di notte',S.ton,dN,`${S.ton} su ${dN}`)+meter('Atterraggi di notte',S.ldn,lN,`${S.ldn} su ${lN}`)+meter('Tempo IFR',S.ifr,S.tot,`${S.tot?Math.round(100*S.ifr/S.tot):0}% · ${fmt(S.ifr)}`);
+  const line=(l,k,t=true)=>`<tr><td>${l}</td><td class="n mono">${t?fmt(S[k]):S[k]}</td></tr>`;
+  $('#statbody').innerHTML=`
   <div class="kpis">
-    <div class="kpi"><div class="k">Tempo totale</div><div class="v">${fmt(last.tot)}</div></div>
-    <div class="kpi"><div class="k">Voli registrati</div><div class="v">${nFlights}</div></div>
-    <div class="kpi"><div class="k">Multi-pilot</div><div class="v">${fmt(last.mp)}</div></div>
-    <div class="kpi"><div class="k">P1 (comando)</div><div class="v">${fmt(last.p1)}</div></div>
-    <div class="kpi"><div class="k">Notte</div><div class="v">${fmt(last.night)}</div></div>
-    <div class="kpi"><div class="k">SIM</div><div class="v">${fmt(last.sim)}</div></div>
+    <div class="kpi"><div class="k">Tempo totale</div><div class="v">${fmt(S.tot)}</div></div>
+    <div class="kpi"><div class="k">Voli</div><div class="v">${fl.length}</div></div>
+    <div class="kpi"><div class="k">Comando</div><div class="v">${fmt(S.p1+S.p1us)}</div></div>
+    <div class="kpi"><div class="k">Co-pilota</div><div class="v">${fmt(S.cop)}</div></div>
+    <div class="kpi"><div class="k">Notte</div><div class="v">${fmt(S.night)}</div></div>
+    <div class="kpi"><div class="k">Atterraggi</div><div class="v">${lN}</div></div>
   </div>
   <div class="grid2">
-    <div class="card"><h2>Totali <small>P1 e Co-pilot: tempo al posto di pilota</small></h2>
-      <div class="tablewrap"><table class="grid" style="min-width:560px"><thead><tr><th>Voce</th><th class="n">Libretto C1–C355</th><th class="n">LogTen 1–148</th><th class="n">Pag. 149+</th><th class="n">Totale</th></tr></thead><tbody>
+    <div class="card"><h2>${ttl} <small>ore</small></h2>
+      <div class="key"><span><i style="background:var(--s1)"></i>Comando</span><span><i style="background:var(--s2)"></i>Co-pilota</span><span><i style="background:var(--fg3)"></i>Dual e altro</span></div>${chart}</div>
+    <div class="card"><h2>Per aereo <small>ore · voli · tocca per filtrare</small></h2>${typ}</div>
+    <div class="card"><h2>Rotte più volate <small>voli · ore</small></h2>${rte}</div>
+    <div class="card"><h2>Giorno e notte</h2>${mt}</div>
+    <div class="card"><h2>Totali per colonna <small>come nelle pagine ICAO</small></h2>
+      <div class="tablewrap"><table class="grid" style="min-width:260px"><tbody>
       ${line('Tempo totale','tot')}${line('Single pilot SEL','sel')}${line('Single pilot MEL','mel')}${line('Multi-pilot','mp')}${line('P1 comando','p1')}${line('P1 U/S','p1us')}${line('Co-pilota','cop')}${line('Dual','dual')}${line('Istruttore','ins')}${line('Notte','night')}${line('IFR','ifr')}${line('SIM','sim')}
       ${line('Decolli giorno','tod',false)}${line('Decolli notte','ton',false)}${line('Atterraggi giorno','ldd',false)}${line('Atterraggi notte','ldn',false)}</tbody></table></div></div>
-    <div class="card"><h2>Controlli</h2><ul class="checks">
-      <li><span class="pill ${okPages===HIST_PAGES?'ok':'bad'}">${okPages===HIST_PAGES?'OK':'DIVERSO'}</span><span>Storico: somma delle righe = totale pagina stampato</span><span class="mono">${okPages}/${HIST_PAGES} pagine${badPages.length?' · '+badPages.slice(0,12).join(', '):''}</span></li>
-      <li><span class="pill ok">OK</span><span>Libretto: i totali di ogni pagina sono ricalcolati dalle righe, quindi sono coerenti. Il totale scritto a mano sul cartaceo è diverso in ${bpP.length} pagine (errori di somma del libretto):</span><span class="mono">${okP}/${K} pagine${bpP.length?'<details class="mini"><summary>mostra le '+bpP.length+' differenze</summary>'+bpP.map(b=>'C'+b.n+' '+fmt(b.comp)+' invece di '+fmt(b.exp)).join(', ')+'</details>':''}</span></li>
-      ${noRead.length?`<li><span class="pill warn">DA RILEGGERE</span><span>Pagine del libretto non leggibili nello scan (sfocato), non inserite:</span><span class="mono">${noRead.map(n=>'C'+n+' (scritto '+PAPER.printed[n]+')').join(', ')}</span></li>`:''}
-      ${cartRows.length?`<li><span class="pill ${fixOk?'ok':'bad'}">SOSTITUITO</span><span>${cartRows.length} righe di riepilogo del LogTen (1996–2005) sostituite dai voli del libretto: tempo di volo LogTen ${fmt(cartOld)}, ora libretto più resto non coperto ${fmt(PT.tot+cartNew)}; SIM LogTen ${fmt(cartSimOld)}, ora ${fmt(PT.sim+cartSimNew)}</span><span class="mono">${(PT.tot+cartNew-cartOld)<0?'−':'+'}${fmt(Math.abs(PT.tot+cartNew-cartOld))}</span></li>`:''}
-      <li><span class="pill ${carryOk?'ok':'bad'}">${carryOk?'OK':'DIVERSO'}</span><span>Riporto a 148B ricalcolato dalle righe = stampato</span><span class="mono">${fmt(histL.tot)} totale</span></li>
-      ${chk.map(c=>{const ok=c[1]===c[2]; return `<li><span class="pill ${ok?'ok':'bad'}">${ok?'OK':'DIVERSO'}</span><span>Report EK · ${c[0]}</span><span class="mono">${c[3](c[1])} / testata ${c[3](c[2])}</span></li>`;}).join('')}
-      ${added.length?`<li><span class="pill ${addOk?'ok':'bad'}">${addOk?'OK':'DIVERSO'}</span><span>${added.length} voli del report EK mancanti nel LogTen, inseriti in ordine di data: riporto 148B stampato + questi = totale a pag. 148</span><span class="mono">${fmt(addM.tot)}</span></li>`:''}
-      <li><span class="pill ok">148A</span><span>Già nelle pagine precedenti, esclusi da quelle nuove:</span><span class="mono">${booked.length} voli dell'11/01/17, ${fmt(booked.reduce((a,f)=>a+f.block,0))}</span></li>
-      ${dupRem.length?`<li><span class="pill ok">RIMOSSO</span><span>Riga doppia nel report EK, contata una sola volta:</span><span class="mono">${dupRem.map(f=>dmy(f.d)+' '+flightNo(f)+' '+icao(f.from)+'–'+icao(f.to)+' '+fmt(f.block)).join(', ')}</span></li>`:''}
-      <li><span class="pill ok">REGOLA</span><span>Equipaggio rinforzato: ${eqN} voli con 3 o più piloti, di cui ${cmdN} da comandante unico (Block intero), ${chkN} interi per codice SDC di check o training, ${stkN} portati allo Stick EK. Su ${estN} voli da CA con un altro CA a bordo: se in quel tratto hai un decollo o un atterraggio sei il comandante designato (Block intero), altrimenti sei di rinforzo; sui voli senza né decollo né atterraggio è una stima, uno sì e uno no in ordine di data. Per il rinforzo e per i voli da FO conta solo il tempo al posto di pilota (2/3 con 3 piloti, 1/2 con 4 o più). Tempo totale, Multi-pilot, IFR e Notte seguono lo stesso tempo. Tempo totale rispetto al Block intero:</span><span class="mono">−${fmt(cutTot)}</span></li>
-      ${edRows.length?`<li><span class="pill ${fixOk?'ok':'bad'}">CORRETTO</span><span>${edRows.length} righe LogTen con durata diversa dal Block EK, ora con i valori EK (passa il mouse sulla riga per vedere l'originale)</span><span class="mono">${edDelta0<0?'−':'+'}${fmt(Math.abs(edDelta0))}</span></li>`:''}
-      ${usrRows.length?`<li><span class="pill ${fixOk?'ok':'bad'}">COMPLETATO</span><span>${usrRows.length} righe LogTen senza tempo, ora con i dati che hai fornito (passa il mouse sulla riga)</span><span class="mono">+${fmt(usrDelta)}</span></li>`:''}
-      ${fixRows.length?`<li><span class="pill ${fixOk?'ok':'bad'}">CORRETTO</span><span>${fixRows.length} voli su aeromobili multi-pilot erano in SEL/MEL, ora in Multi-pilot (${Object.entries(fixBy).map(([k,v])=>k+' '+v).join(', ')}).</span><span class="mono">${fmt(fixSum)}</span></li>`:''}
-      ${unk.length?`<li><span class="pill warn">ATTENZIONE</span><span>${unk.length} voli con aeroporto sconosciuto: notte calcolata con la regola UTC semplificata.</span></li>`:''}
-      </ul>
-      <p class="muted" style="font-size:13px;margin:12px 0 0">I controlli sulla testata EK contano il report com'è, doppione compreso. Il controllo delle pagine stampate usa le righe LogTen originali, prima della correzione MEL → Multi-pilot.</p></div>
-    <div class="card"><h2>Ore per anno <small>voli con rotta</small></h2>
-      <div class="key"><span><i style="background:var(--accent)"></i>Comando (P1 / CA)</span><span><i style="background:var(--fg3)"></i>Co-pilota</span><span><i style="background:var(--sim)"></i>Dual</span></div>
-      ${chartYears(rowsY)}
-      <p class="muted" style="font-size:13px;margin:8px 0 0">${nSum} righe riepilogative di ore pregresse (${fmt(hSum)} in tutto) non sono nel grafico.</p></div>
-    <div class="card"><h2>Per anno</h2><div class="tablewrap" style="max-height:420px;overflow:auto"><table class="grid" style="min-width:480px"><thead><tr><th>Anno</th><th class="n">Voli</th><th class="n">Tempo</th><th class="n">Notte</th><th>Ruolo</th></tr></thead><tbody>
-      ${rowsY.slice().reverse().map(r=>`<tr><td class="mono">${r.y}</td><td class="n mono">${r.n}</td><td class="n mono">${fmt(r.block)}</td><td class="n mono">${fmt(r.night)}</td><td>${r.cmd?`<span class="pill ca">P1 ${fmt(r.cmd)}</span> `:''}${r.co?`<span class="pill fo">Co ${fmt(r.co)}</span>`:''}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="card"><h2>Per tipo</h2><div class="tablewrap"><table class="grid" style="min-width:320px"><thead><tr><th>Tipo</th><th class="n">Voli</th><th class="n">Tempo</th></tr></thead><tbody>
-      ${Object.entries(ty).sort((a,b)=>b[1].b-a[1].b).map(([k,v])=>`<tr><td class="mono">${esc(k)}</td><td class="n mono">${v.n}</td><td class="n mono">${fmt(v.b)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="muted" style="font-size:13px;margin:10px 0 0">Per i voli EK: B77W è il 300ER, B77L il -200LR, B77F il cargo, B772 il -200 (codice 777 nel report).</p></div>
   </div>`;
 }
+function renderStats(){
+  STR=statRows();
+  const yrs=[...new Set(STR.map(r=>r.iso.slice(0,4)))].sort().reverse();
+  const tot={}; STR.forEach(r=>{ if(isFlt(r)&&r.ty) tot[r.ty]=(tot[r.ty]||0)+r.m.tot; });
+  const types=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  if(stF.y&&!yrs.includes(stF.y)) stF.y=''; if(stF.t&&!types.includes(stF.t)) stF.t='';
+  const o=(v,l,s)=>`<option value="${esc(v)}"${s===v?' selected':''}>${esc(l)}</option>`;
+  $('#stats').innerHTML=`
+  <div class="card statbar"><div class="sfg">
+    <label class="f">Anno<select id="sf-y">${o('','Tutti',stF.y)}${yrs.map(y=>o(y,y,stF.y)).join('')}</select></label>
+    <label class="f">Aereo<select id="sf-t"></select></label>
+    <label class="f">Ruolo<select id="sf-r">${o('','Tutti',stF.r)}${Object.entries(ROLES).map(([k,l])=>o(k,l,stF.r)).join('')}</select></label>
+    </div>
+    <div class="sfi"><span class="muted" id="sf-info"></span><button class="btn small" id="sf-x" type="button">Azzera</button></div></div>
+  <div id="statbody"></div>
+  <div class="card exp"><h2>Esporta <small>usa i filtri qui sopra</small></h2>
+    <div class="exgrid">
+      <div class="exg"><b>Pagine ICAO</b><span class="muted">Stampa o salva in PDF, A e B, con i totali.</span>
+        <div class="exrow"><label class="f">Ultime<select id="ex-n"><option>5</option><option selected>10</option><option>20</option><option>30</option><option>50</option></select></label><button class="btn small" id="ex-last" type="button">Ultime pagine</button></div>
+        <button class="btn small" id="ex-flt" type="button">Pagine del filtro</button></div>
+      <div class="exg"><b>Riepilogo per CV</b><span class="muted">Ore per tipo, ruolo, notte, ultimi 12 mesi e 90 giorni.</span><button class="btn small" id="ex-cv" type="button">Crea riepilogo</button></div>
+      <div class="exg"><b>Elenco voli</b><span class="muted">Tutti i voli del filtro, in tabella o CSV.</span><div class="exrow"><button class="btn small" id="ex-list" type="button">Stampa elenco</button><button class="btn small" id="ex-csv" type="button">CSV</button></div></div>
+    </div>
+    <div id="ex-out" hidden></div><div class="nf-msg" id="ex-msg" role="status"></div></div>`;
+  fillTypes(); drawStats();
+}
+function fillTypes(){
+  const tot={}; stPick(STR,{y:stF.y,t:'',r:stF.r}).forEach(r=>{ if(isFlt(r)&&r.ty) tot[r.ty]=(tot[r.ty]||0)+r.m.tot; });
+  const types=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]); if(stF.t&&!types.includes(stF.t)) stF.t='';
+  $('#sf-t').innerHTML=`<option value="">Tutti</option>`+types.map(t=>`<option value="${esc(t)}"${stF.t===t?' selected':''}>${esc(t)} · ${hrs(tot[t])} h</option>`).join('');
+}
+function stUpd(){ fillTypes(); store.set('lb_statf',stF); drawStats(); }
+function exRows(){ return stPick(STR,stF); }
+function exTitle(){ return [stF.y,stF.t,stF.r?ROLES[stF.r]:''].filter(Boolean).join(' · ')||'Tutto il logbook'; }
+function pageAB(i){
+  const p=pagesAll[i], T=pageTotals()[i], n=lab(p.n), rng=pageRange(p), first=i===0, pad=Array.from({length:ROWS},(_,k)=>p.items[k]||null);
+  const mk=(L,cg,hd,rw,ft)=>`<div class="pagehead"><strong>PAGINA ${n}${L}</strong><span>${esc(ME_NAME||'')} · REPORT: ${rng}</span></div><div class="sheet"><table class="icao">${cg}${hd}<tbody>${pad.map(rw).join('')}</tbody>${ft(T,first)}</table></div>`;
+  return `<div class="pbreak">${mk('A',colgroupA(),headA(),rowA,footA)}</div><div class="pbreak">${mk('B',colgroupB(),headB(),rowB,footB)}</div>`;
+}
+function doPrint(html){
+  const a=$('#printarea'); a.innerHTML=html; document.body.classList.add('printing');
+  const done=()=>{ document.body.classList.remove('printing'); a.innerHTML=''; window.removeEventListener('afterprint',done); };
+  window.addEventListener('afterprint',done); setTimeout(()=>window.print(),60);
+}
+function saveText(name,text,mime){
+  const file=new File([text],name,{type:mime});
+  const dl=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); };
+  if(navigator.canShare&&navigator.canShare({files:[file]})) navigator.share({files:[file],title:name}).catch(e=>{ if(!e||e.name!=='AbortError') dl(); }); else dl();
+}
+function cvText(){
+  const rows=exRows(), fl=rows.filter(isFlt), S=stSum(rows), now=new Date(), iso=d=>d.toISOString().slice(0,10);
+  const sub=n=>{ const d=new Date(now); d.setDate(d.getDate()-n); return iso(d); };
+  const base=stPick(STR,{y:'',t:stF.t,r:stF.r}), today=iso(now);
+  const win=n=>{ const c=sub(n), r=base.filter(x=>x.iso>c&&x.iso<=today); return stSum(r); };
+  const w12=win(365), w90=win(90), by={}; fl.forEach(r=>{ if(!r.ty) return; const o=by[r.ty]||(by[r.ty]={n:0,m:0,c:0}); o.n++; o.m+=r.m.tot; o.c+=r.m.p1+r.m.p1us; });
+  const L=[`RIEPILOGO ESPERIENZA DI VOLO — ${ME_NAME||''}`,`Al ${today.slice(8)}/${today.slice(5,7)}/${today.slice(0,4)} · ${exTitle()}`,'',
+    `Ore totali ${fmt(S.tot)} · voli ${fl.length}`,`Multi-pilot ${fmt(S.mp)} · Single pilot ${fmt(S.sel+S.mel)}`,`Comando (P1) ${fmt(S.p1+S.p1us)} · Co-pilota ${fmt(S.cop)} · Dual ${fmt(S.dual)} · Istruttore ${fmt(S.ins)}`,
+    `Notte ${fmt(S.night)} · IFR ${fmt(S.ifr)} · Simulatore ${fmt(S.sim)}`,`Decolli ${S.tod+S.ton} (notte ${S.ton}) · Atterraggi ${S.ldd+S.ldn} (notte ${S.ldn})`,'','PER AEROMOBILE (ore · voli · comando)'];
+  Object.entries(by).sort((a,b)=>b[1].m-a[1].m).forEach(([k,v])=>L.push(`${k.padEnd(10)} ${fmt(v.m).padStart(8)} · ${String(v.n).padStart(5)} · ${fmt(v.c).padStart(8)}`));
+  L.push('','ULTIMI 12 MESI'+(stF.t||stF.r?' (stesso aereo e ruolo)':''),`Ore ${fmt(w12.tot)} · comando ${fmt(w12.p1+w12.p1us)} · decolli ${w12.tod+w12.ton} · atterraggi ${w12.ldd+w12.ldn} · SIM ${fmt(w12.sim)}`,
+    'ULTIMI 90 GIORNI',`Ore ${fmt(w90.tot)} · decolli ${w90.tod+w90.ton} (notte ${w90.ton}) · atterraggi ${w90.ldd+w90.ldn} (notte ${w90.ldn})`);
+  return L.join('\n');
+}
+function listRows(){ return exRows().filter(isFlt).sort((a,b)=>a.iso<b.iso?-1:a.iso>b.iso?1:0); }
+function exOut(html){ const o=$('#ex-out'); o.innerHTML=html; o.hidden=!html; }
+function exMsg(t,ok){ const m=$('#ex-msg'); m.textContent=t||''; m.className='nf-msg'+(ok?' ok':''); }
+document.addEventListener('change',e=>{ const t=e.target; if(t.id==='sf-y'){ stF.y=t.value; stUpd(); } else if(t.id==='sf-t'){ stF.t=t.value; stUpd(); } else if(t.id==='sf-r'){ stF.r=t.value; stUpd(); } });
+document.addEventListener('click',e=>{
+  const pk=e.target.closest&&e.target.closest('[data-pick]');
+  if(pk){ const v=pk.dataset.pick; stF.t=stF.t===v?'':v; const s=$('#sf-t'); if(s) s.value=stF.t; stUpd(); return; }
+  const id=e.target.closest&&e.target.closest('button')?e.target.closest('button').id:''; if(!id||!/^(sf-x|ex-)/.test(id)) return;
+  exMsg('');
+  if(id==='sf-x'){ stF={y:'',t:'',r:''}; ['y','t','r'].forEach(k=>{ const s=$('#sf-'+k); if(s) s.value=''; }); stUpd(); }
+  else if(id==='ex-last'){ const n=+$('#ex-n').value, a=Math.max(0,pagesAll.length-n); let h=`<div class="prh">Logbook · ${esc(ME_NAME||'')} · pagine ${lab(pagesAll[a].n)}–${lab(pagesAll[pagesAll.length-1].n)} · stampato il ${dmy(new Date().toISOString().slice(0,10))}</div>`; for(let i=a;i<pagesAll.length;i++) h+=pageAB(i); doPrint(h); exMsg('Scegli "Salva come PDF" nella finestra di stampa.',true); }
+  else if(id==='ex-flt'){ const pis=[...new Set(exRows().map(r=>r.pi))].sort((a,b)=>a-b); if(!pis.length){ exMsg('Nessuna pagina con questi filtri.'); return; } if(pis.length>200){ exMsg(`${pis.length} pagine sono troppe da stampare insieme: restringi i filtri (massimo 200).`); return; }
+    let h=`<div class="prh">Logbook · ${esc(ME_NAME||'')} · ${esc(exTitle())} · ${pis.length} pagine · stampato il ${dmy(new Date().toISOString().slice(0,10))}</div>`; pis.forEach(i=>{ h+=pageAB(i); }); doPrint(h); exMsg('Scegli "Salva come PDF" nella finestra di stampa.',true); }
+  else if(id==='ex-cv'){ const t=cvText(); exOut(`<pre class="cvtxt" id="cvtxt">${esc(t)}</pre><div class="exrow"><button class="btn small" id="ex-copy" type="button">Copia</button><button class="btn small" id="ex-cvp" type="button">Stampa</button><button class="btn small" id="ex-cvs" type="button">Salva testo</button></div>`); }
+  else if(id==='ex-copy'){ const t=$('#cvtxt').textContent; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>exMsg('Copiato.',true),()=>{ const r=document.createRange(); r.selectNodeContents($('#cvtxt')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); exMsg('Testo selezionato: usa Copia dal menu.'); }); }
+  else if(id==='ex-cvp'){ doPrint(`<pre class="cvprint">${esc($('#cvtxt').textContent)}</pre>`); }
+  else if(id==='ex-cvs'){ saveText('riepilogo-esperienza.txt',$('#cvtxt').textContent,'text/plain'); }
+  else if(id==='ex-list'){ const L=listRows(); if(!L.length){ exMsg('Nessun volo con questi filtri.'); return; } const S=stSum(L);
+    doPrint(`<div class="prh">Elenco voli · ${esc(ME_NAME||'')} · ${esc(exTitle())} · ${L.length} voli · ${fmt(S.tot)} · stampato il ${dmy(new Date().toISOString().slice(0,10))}</div><table class="grid plist"><thead><tr><th>Data</th><th>Aereo</th><th>Reg.</th><th>Da</th><th>A</th><th class="n">Tempo</th><th class="n">Notte</th><th>Ruolo</th><th>Dec/Att</th></tr></thead><tbody>${L.map(r=>`<tr><td>${dmy(r.iso)}</td><td>${esc(r.ty)}</td><td>${esc(r.reg)}</td><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td class="n">${fmt(r.m.tot)}</td><td class="n">${fmt(r.m.night,true)}</td><td>${r.role?ROLES[r.role]:''}</td><td>${(r.m.tod+r.m.ton)||''}/${(r.m.ldd+r.m.ldn)||''}</td></tr>`).join('')}</tbody></table>`); exMsg('Scegli "Salva come PDF" nella finestra di stampa.',true); }
+  else if(id==='ex-csv'){ const L=listRows(); if(!L.length){ exMsg('Nessun volo con questi filtri.'); return; }
+    const q=s=>'"'+String(s).replace(/"/g,'""')+'"', h=['Data','Aereo','Registrazione','Da','A','Tempo','Notte','Ruolo','Decolli','Atterraggi'];
+    const csv=[h.join(',')].concat(L.map(r=>[r.iso,q(r.ty),q(r.reg),r.from,r.to,fmt(r.m.tot),fmt(r.m.night,true),r.role?ROLES[r.role]:'',r.m.tod+r.m.ton,r.m.ldd+r.m.ldn].join(','))).join('\n');
+    saveText('logbook-voli.csv','﻿'+csv,'text/csv'); exMsg(`${L.length} voli esportati.`,true); }
+});
+/* tooltip dei grafici */
+(()=>{ let tp=null; const get=()=>tp||(tp=document.getElementById('tip'));
+  const show=(el,x,y)=>{ const t=get(); if(!t) return; t.innerHTML=el.dataset.tip; t.hidden=false; const w=t.offsetWidth, h=t.offsetHeight; t.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px'; t.style.top=Math.max(6,y-h-14)+'px'; };
+  const hide=()=>{ const t=get(); if(t) t.hidden=true; };
+  document.addEventListener('pointermove',e=>{ const el=e.target.closest&&e.target.closest('[data-tip]'); if(el) show(el,e.clientX,e.clientY); else hide(); });
+  document.addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest('[data-tip]'); if(el) show(el,e.clientX,e.clientY); else hide(); });
+  document.addEventListener('scroll',hide,true); })();
 
 /* ---------- import + SIM ---------- */
 let pending=[];
