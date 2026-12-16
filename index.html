@@ -269,7 +269,7 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
           <label><input type="checkbox" id="nf-tof" checked>Decollo fatto da me</label>
           <label><input type="checkbox" id="nf-ldf" checked>Atterraggio fatto da me</label>
         </div>
-        <label class="f" id="nf-dutywrap" hidden>Ruolo nell'equipaggio rinforzato<select id="nf-duty"><option value="">Automatico (da decollo e atterraggio)</option><option value="op">Operativo: comandante designato (Block intero)</option><option value="aug">Rinforzo (solo tempo al posto di pilota)</option></select></label>
+        <label class="f" id="nf-dutywrap" hidden>Con 3 o più piloti: ruolo nell'equipaggio<select id="nf-duty"><option value="">Automatico (da decollo e atterraggio)</option><option value="op">Operativo: comandante designato (Block intero)</option><option value="aug">Rinforzo (solo tempo al posto di pilota)</option></select></label>
         <p class="nf-auto" id="nf-auto">Inserisci gli orari: equipaggio, ruolo, notte e tempo li calcolo io.</p>
         <details class="nfmore"><summary>Dettagli (facoltativi)</summary>
           <div class="nf-grid" style="margin-top:10px">
@@ -278,10 +278,10 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
             <label class="f">Ruolo<select id="nf-role"><option value="CA">Comandante</option><option value="FO">Primo ufficiale</option></select></label>
             <label class="f">Piloti a bordo<select id="nf-n"><option value="">Automatico</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
             <label class="f">Stick h:mm<input type="text" id="nf-stick" placeholder="h:mm" inputmode="numeric" autocomplete="off"></label>
-            <label class="f">Codice SDC<input type="text" id="nf-sdc" placeholder="es. T" autocapitalize="characters" autocomplete="off"></label>
+            <label class="f">Tipo di volo<select id="nf-sdc"><option value="">Normale</option><option value="LC">Check, training o line check (Block intero)</option></select></label>
           </div>
           <div class="nf-checks"><label id="nf-ocawrap"><input type="checkbox" id="nf-oca" checked>C'è un altro comandante a bordo</label></div>
-          <div class="f" id="nf-crewwrap" style="margin-top:12px"><span>Equipaggio (facoltativo)</span><div id="nf-crewrows"></div></div>
+          <div class="f" id="nf-crewwrap" style="margin-top:12px"><span id="nf-crewhead">Equipaggio (facoltativo)</span><div id="nf-crewrows"></div></div>
         </details>
         <datalist id="nf-ap"></datalist>
         <div class="bar" style="margin:12px 0 0"><button class="btn primary" id="nf-add">Aggiungi al logbook</button></div>
@@ -825,7 +825,9 @@ const crewState=[];
 function nfCrewRows(){
   const n=nfPilots(), ca=$('#nf-role').value==='CA', oca=$('#nf-oca').checked, k=Math.max(0,n-1), box=$('#nf-crewrows');
   $('#nf-crewwrap').hidden=!k;
-  box.innerHTML=Array.from({length:k},(_,i)=>{ const s=crewState[i]||{}; const role=s.role||((i===0&&(ca?oca:true))?'CA':'FO');
+  $('#nf-crewhead').textContent='Equipaggio: '+n+' piloti (facoltativo)';
+  const meRow=`<div class="crewrow"><input type="text" value="${esc(ME_NAME)} (tu)" disabled aria-label="Tu"><select disabled aria-label="Ruolo"><option>${ca?'CA':'FO'}</option></select></div>`;
+  box.innerHTML=meRow+Array.from({length:k},(_,i)=>{ const s=crewState[i]||{}; const role=s.role||((i===0&&(ca?oca:true))?'CA':'FO');
     return `<div class="crewrow"><input type="text" data-cn="${i}" value="${esc(s.name||'')}" placeholder="${role==='CA'?'Comandante':'Primo ufficiale'}: cognome o nome" autocomplete="off"><select data-cr="${i}" aria-label="Ruolo"><option value="CA"${role==='CA'?' selected':''}>CA</option><option value="FO"${role==='FO'?' selected':''}>FO</option></select></div>`; }).join('');
 }
 $('#nf-crewrows').addEventListener('input',e=>{ const i=e.target.dataset.cn; if(i!=null) crewState[+i]=Object.assign(crewState[+i]||{},{name:e.target.value}); });
@@ -834,7 +836,7 @@ $('#nf-oca').addEventListener('change',nfCrewRows);
 $('#nf-duty').addEventListener('change',()=>{ const v=$('#nf-duty').value, a=$('#nf-tof'), b=$('#nf-ldf');
   if(v==='aug'){ a.checked=false; b.checked=false; } else if(v==='op'&&!a.checked&&!b.checked){ a.checked=true; b.checked=true; } });
 function nfToggle(){ const ca=$('#nf-role').value==='CA', n=nfPilots(), b=nfBlock();
-  $('#nf-ocawrap').hidden=!(ca&&n>2); $('#nf-dutywrap').hidden=!(ca&&n>2); nfCrewRows();
+  $('#nf-ocawrap').hidden=!(ca&&n>2); $('#nf-dutywrap').hidden=!ca; nfCrewRows();
   $('#nf-auto').textContent=b?`Block ${fmt(b)} · ${n} piloti${$('#nf-n').value?'':' (automatico)'} · ${ca?'comandante':'primo ufficiale'}. Notte, decolli di notte e tempo al posto di pilota li calcolo io.`:'Inserisci gli orari: equipaggio, ruolo, notte e tempo li calcolo io.'; }
 ['nf-role','nf-n','nf-atd','nf-ata'].forEach(id=>{ $('#'+id).addEventListener('input',nfToggle); $('#'+id).addEventListener('change',nfToggle); });
 ['nf-from','nf-to'].forEach(id=>$('#'+id).addEventListener('input',e=>{ e.target.dataset.t=e.target.value?'1':''; }));
