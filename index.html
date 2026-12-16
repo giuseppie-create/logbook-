@@ -444,7 +444,13 @@ const crewN=f=>1+(f.crew?String(f.crew).split(';').filter(x=>x.trim()).length:1)
 const isCmd=f=>!!f.ca&&!(f.crew?String(f.crew).split(';').some(x=>/\sCA$/.test(x.trim())):false);
 // con un altro CA a bordo il comandante non è noto: stima, metà dei voli comandante (Block intero) e metà rinforzo
 // Da CA con 3 o più piloti: il comandante designato fa decollo e atterraggio e logga tutto il Block come PIC (CAP 804 E.10.1). Nel tratto senza un tuo decollo o atterraggio sei di rinforzo: conta il tempo al posto di pilota.
-const cmdK=f=>isCmd(f)?true:(f.ca&&crewN(f)>=3&&(f.tof||f.ldf)?true:false);
+const cmdK=f=>isCmd(f)?true:(f.ca&&crewN(f)>=3&&(f.tof||f.ldf||f.est===1)?true:false);
+// stima: sui voli da CA con 3 o più piloti senza tuo decollo né atterraggio, uno sì e uno no in ordine di data è tempo da comandante designato (Block intero), l'altro da rinforzo
+function markEst(list){ let k=0;
+  const nm=f=>new Set(String(f.crew||'').split(';').map(x=>x.trim()).filter(Boolean)), same=(a,b)=>a.size===b.size&&[...a].every(x=>b.has(x));
+  list.forEach((f,i)=>{ f.est=0; if(!f.ca||crewN(f)<3||isCmd(f)||f.tof||f.ldf||isChk(f.sdc)) return;
+    for(const j of [i-1,i+1]){ const q=list[j]; if(q&&q.from===f.to&&q.to===f.from&&Math.abs(Date.parse(q.d)-Date.parse(f.d))<=6*864e5&&same(nm(q),nm(f))&&(q.tof||q.ldf)) return; }
+    f.est=(k++%2===0)?1:2; }); }
 // tempo al posto di pilota (normativa): Block con 2 piloti, per il comandante e per i voli di check o training; altrimenti 2/3 (3 piloti) o 1/2 (4 o più) del Block, mai sotto lo Stick EK
 function seatT(block,n,stick,sdc,cmd){
   if(n<=2||cmd===true||isChk(sdc)) return block;
@@ -491,6 +497,7 @@ function rebuild(){
   allFlights=base.concat(gapBase,extra.map(f=>Object.assign({src:'imp'},f)));
   allFlights.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.atd<b.atd?-1:a.atd>b.atd?1:0);
   const seenK=new Set(); dupRem=[]; allFlights=allFlights.filter(f=>{ const k=fkey(f); if(seenK.has(k)){ dupRem.push(f); return false; } seenK.add(k); return true; });
+  markEst(allFlights);
   flights=allFlights.filter(f=>f.d>LAST_BOOKED||f.gap);
   const sims=BASE_SIMS.map(s=>Object.assign({src:s.src||'etags'},s)).concat(extraSims.map(s=>Object.assign({src:'agg'},s)));
   sims.forEach(s=>{ s.min=s.m!=null?s.m:(/MANUAL/i.test(s.type)?simMh:simEbt); });
@@ -747,7 +754,7 @@ function renderStats(){
       ${added.length?`<li><span class="pill ${addOk?'ok':'bad'}">${addOk?'OK':'DIVERSO'}</span><span>${added.length} voli del report EK mancanti nel LogTen, inseriti in ordine di data: riporto 148B stampato + questi = totale a pag. 148</span><span class="mono">${fmt(addM.tot)}</span></li>`:''}
       <li><span class="pill ok">148A</span><span>Già nelle pagine precedenti, esclusi da quelle nuove:</span><span class="mono">${booked.length} voli dell'11/01/17, ${fmt(booked.reduce((a,f)=>a+f.block,0))}</span></li>
       ${dupRem.length?`<li><span class="pill ok">RIMOSSO</span><span>Riga doppia nel report EK, contata una sola volta:</span><span class="mono">${dupRem.map(f=>dmy(f.d)+' '+flightNo(f)+' '+icao(f.from)+'–'+icao(f.to)+' '+fmt(f.block)).join(', ')}</span></li>`:''}
-      <li><span class="pill ok">REGOLA</span><span>Equipaggio rinforzato: ${eqN} voli con 3 o più piloti, di cui ${cmdN} da comandante unico (Block intero), ${chkN} interi per codice SDC di check o training, ${stkN} portati allo Stick EK. Su ${estN} voli da CA con un altro CA a bordo: se in quel tratto hai un decollo o un atterraggio sei il comandante designato (Block intero), altrimenti sei di rinforzo. Per il rinforzo e per i voli da FO conta solo il tempo al posto di pilota (2/3 con 3 piloti, 1/2 con 4 o più). Tempo totale, Multi-pilot, IFR e Notte seguono lo stesso tempo. Tempo totale rispetto al Block intero:</span><span class="mono">−${fmt(cutTot)}</span></li>
+      <li><span class="pill ok">REGOLA</span><span>Equipaggio rinforzato: ${eqN} voli con 3 o più piloti, di cui ${cmdN} da comandante unico (Block intero), ${chkN} interi per codice SDC di check o training, ${stkN} portati allo Stick EK. Su ${estN} voli da CA con un altro CA a bordo: se in quel tratto hai un decollo o un atterraggio sei il comandante designato (Block intero), altrimenti sei di rinforzo; sui voli senza né decollo né atterraggio è una stima, uno sì e uno no in ordine di data. Per il rinforzo e per i voli da FO conta solo il tempo al posto di pilota (2/3 con 3 piloti, 1/2 con 4 o più). Tempo totale, Multi-pilot, IFR e Notte seguono lo stesso tempo. Tempo totale rispetto al Block intero:</span><span class="mono">−${fmt(cutTot)}</span></li>
       ${edRows.length?`<li><span class="pill ${fixOk?'ok':'bad'}">CORRETTO</span><span>${edRows.length} righe LogTen con durata diversa dal Block EK, ora con i valori EK (passa il mouse sulla riga per vedere l'originale)</span><span class="mono">${edDelta0<0?'−':'+'}${fmt(Math.abs(edDelta0))}</span></li>`:''}
       ${usrRows.length?`<li><span class="pill ${fixOk?'ok':'bad'}">COMPLETATO</span><span>${usrRows.length} righe LogTen senza tempo, ora con i dati che hai fornito (passa il mouse sulla riga)</span><span class="mono">+${fmt(usrDelta)}</span></li>`:''}
       ${fixRows.length?`<li><span class="pill ${fixOk?'ok':'bad'}">CORRETTO</span><span>${fixRows.length} voli su aeromobili multi-pilot erano in SEL/MEL, ora in Multi-pilot (${Object.entries(fixBy).map(([k,v])=>k+' '+v).join(', ')}).</span><span class="mono">${fmt(fixSum)}</span></li>`:''}
