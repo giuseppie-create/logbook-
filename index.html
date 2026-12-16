@@ -950,6 +950,6 @@ loadAll().then(async files=>{
   await recoverExtras();
   startApp(files);
 }).catch(e=>{ $('#loading').textContent='Non riesco a leggere i dati ('+e.message+').'; });
-try{ if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+try{ if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) { const had=!!navigator.serviceWorker.controller; let rl=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had&&!rl){rl=true;location.reload();} }); navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}); } }catch(e){}
 })();
 </script>

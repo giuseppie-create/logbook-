@@ -1,5 +1,5 @@
 /* Service worker del Logbook: tiene in cache solo l'app (HTML, icone, font). I dati personali stanno in IndexedDB e non passano da qui. */
-const VER = 'logbook-shell-v6';
+const VER = 'logbook-shell-v7';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/barlow-latin-400-normal.woff2',
   'fonts/barlow-latin-500-normal.woff2',
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
   // stale-while-revalidate: risponde subito dalla cache e aggiorna in background
   e.respondWith(caches.open(VER).then(async c => {
     const hit = await c.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; }).catch(() => hit);
+    const net = fetch(req, { cache: 'no-cache' }).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; }).catch(() => hit);
     return hit || net;
   }));
 });
