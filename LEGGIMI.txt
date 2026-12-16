@@ -1,0 +1,21 @@
+LOGBOOK ICAO - app per telefono
+
+Questa cartella e' l'app, senza dati personali. I dati stanno nel file logbook-data.json, che NON va caricato su GitHub.
+
+1) Pubblicare (GitHub Pages)
+   - Crea un repository nuovo (anche pubblico va bene: dentro non ci sono dati).
+   - Carica questi file nella radice: index.html, manifest.webmanifest, sw.js e la cartella icons.
+   - Settings > Pages > Deploy from a branch > main, cartella / (root).
+   - L'indirizzo sara' https://TUOUTENTE.github.io/NOMEREPO/
+
+2) Installare su iPhone/iPad
+   - Apri l'indirizzo in Safari > Condividi > Aggiungi a Home.
+   - Su Android: Chrome > menu > Installa app.
+
+3) Primo avvio
+   - Salva logbook-data.json nell'app File (iCloud Drive).
+   - Apri l'app > Scegli il file > seleziona logbook-data.json.
+   - I dati restano nel browser del dispositivo. Dopo il primo caricamento funziona anche offline.
+
+4) Aggiornare i dati
+   - Quando ti mando un nuovo logbook-data.json: app > scheda Import e SIM > Dati sul dispositivo > Sostituisci con un nuovo file.
