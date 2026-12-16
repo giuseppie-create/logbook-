@@ -612,7 +612,21 @@ function renderLogbook(){
   const B=`<div class="pagehead"><strong>PAGINA ${n}B</strong><span>REPORT: ${rng}${tag}</span></div><div class="sheet"><table class="icao">${colgroupB()}${headB()}<tbody>${pad.map(rowB).join('')}</tbody>${footB(T,first)}</table></div>`;
   $('#pages').innerHTML = view==='A'?A : view==='B'?B : A+B;
   $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  fitSheets();
 }
+// iPad e schermi medi: la pagina ICAO si rimpicciolisce per stare intera in larghezza (sul telefono scorre di lato)
+function fitSheets(){
+  const w=innerWidth, tabs=w>760&&w<1260;
+  $$('#pages .sheet').forEach(s=>{
+    const tb=s.querySelector('table.icao'); if(!tb) return;
+    tb.style.zoom='';
+    if(!tabs) return;
+    const nat=Math.max(1180,tb.offsetWidth,tb.scrollWidth); const z=Math.min(1,(s.clientWidth-2)/nat);
+    if(z<0.995) tb.style.zoom=z.toFixed(3);
+  });
+}
+addEventListener('resize',()=>{ clearTimeout(fitSheets.t); fitSheets.t=setTimeout(fitSheets,120); });
+addEventListener('orientationchange',()=>setTimeout(fitSheets,250));
 $('#prev').addEventListener('click',()=>{pageIdx--;renderLogbook();});
 $('#next').addEventListener('click',()=>{pageIdx++;renderLogbook();});
 $('#first').addEventListener('click',()=>{pageIdx=0;renderLogbook();});
