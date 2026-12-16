@@ -256,6 +256,18 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-family:var(--cond);font-size:18px}
 .nf-list .row .rowbtns{flex:0 0 auto;display:flex;gap:6px;align-items:center}.nf-list .row .phbtn{border:1px solid var(--line2);background:var(--surface2);color:var(--fg2);font-size:13px;padding:4px 10px;border-radius:8px}
 .phrow .phthumbs .th{width:64px}
+
+/* libretto: ricerca */
+.lbbar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:12px}
+.lbsearch{flex:1 1 280px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--surface);border:1.5px solid var(--line2);border-radius:12px;min-height:44px;color:var(--fg3)}
+.lbsearch:focus-within{border-color:var(--accent)}
+.lbsearch input{flex:1;border:0;background:none;font:inherit;color:var(--fg);padding:10px 0;min-width:0;outline:none}
+#pgpos{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.sres{background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:6px;margin-bottom:14px;max-height:min(46vh,380px);overflow:auto}
+.sr{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--fg);padding:9px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+.sr:hover,.sr:focus-visible{background:var(--accent-soft)}.sr.pg{grid-template-columns:1fr auto}.sr .pgn{color:var(--fg3);font-size:12px}
+table.icao tbody tr.hl td{background:var(--accent-soft)!important;box-shadow:none}
+table.icao tbody td.ed,table.icao tbody td.fx{box-shadow:none}
 </style>
 
 <header class="top"><div class="in">
@@ -283,32 +295,22 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
   </section>
 
   <section id="logbook" hidden>
-    <div class="bar">
+    <div class="lbbar">
+      <div class="lbsearch"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input type="search" id="lbq" placeholder="Cerca data, volo, nome, aereo, pagina" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cerca nel logbook"></div>
       <div class="seg" role="group" aria-label="Pagina">
-        <button id="prev" title="Pagina precedente (←)" aria-label="Pagina precedente">‹</button>
-        <button id="next" title="Pagina successiva (→)" aria-label="Pagina successiva">›</button>
+        <button id="prev" title="Pagina precedente" aria-label="Pagina precedente">‹</button>
+        <button id="next" title="Pagina successiva" aria-label="Pagina successiva">›</button>
       </div>
-      <label class="f">Pagina<select id="pagesel"></select></label>
+      <span class="muted" id="pgpos"></span>
+      <button class="btn small" id="last">Ultima</button>
       <div class="seg" role="group" aria-label="Vista">
-        <button data-view="A" aria-pressed="true">Pagina A</button>
-        <button data-view="B" aria-pressed="false">Pagina B</button>
+        <button data-view="A" aria-pressed="true">A</button>
+        <button data-view="B" aria-pressed="false">B</button>
         <button data-view="AB" aria-pressed="false">A + B</button>
       </div>
-      <button class="btn" id="first" title="Prima pagina del logbook: libretto cartaceo">Libretto C1</button>
-      <button class="btn" id="firstredo" title="Prima pagina con voli aggiunti">Voli aggiunti</button>
-      <button class="btn" id="firstnew" title="Prima pagina nuova">Pag. 149</button>
-      <button class="btn" id="last">Ultima</button>
     </div>
-    <details class="legendwrap" id="legendwrap"><summary>Legenda e note</summary>
-    <div class="legend">
-      <span><i style="background:var(--paper-sim)"></i>Sessione SIM (solo colonna 11, pagina B)</span>
-      <span><i style="background:#2f6fed;width:3px"></i>Multi-pilot corretto (era SEL/MEL nel LogTen)</span>
-      <span><i style="background:#d98a00;height:3px;align-self:end"></i>Tempo corretto con i dati EK</span>
-      <span>T/O e Ldg: segnati solo se eseguiti da te</span>
-      <span>Notte: crepuscolo civile, calcolato sulla rotta</span>
-      <span>C1–C355: libretto cartaceo 1995–2010 (C101–C127 = libretto 2, pag. 1–27; C128–C187 = libretto 3, pag. 14–132, 03/06/03–05/02/06; C188–C236 = libretto 2006–2007 da trascrizione CSV, 06/02/06–10/08/07; C237–C259 = libretto 2007–2008 da scansione, 10/08/07–30/03/08; C260–C282 = libretto 2008 da trascrizione CSV, 31/03/08–27/10/08; C283–C305 = libretto 2008–2009 da trascrizione CSV, 30/10/08–20/06/09; C306–C329 = libretto 2009–2010 da trascrizione CSV, 21/06/09–30/03/10; C330–C353 = libretto 2010 da trascrizione CSV, 31/03/10–18/11/10; C354–C355 = libretto 2010–2011 da trascrizione CSV, 19/11/10–01/01/11, poi dal 02/01/11 i voli sono quelli del LogTen) (13–18 righe per pagina come sul cartaceo; i totali di pagina sono ricalcolati). Pagine 1–130: storico LogTen (colonna Multi-pilot corretta per i B777). Pagine 131–148: storico con i voli mancanti nel LogTen inseriti in ordine di data (i 2 del 09/02/15). Dal 149: voli EK dal 15/01/17</span>
-    </div>
-    </details>
+    <div class="sres" id="lbres" hidden></div>
     <div id="pages"></div>
   </section>
 
@@ -687,16 +689,12 @@ function pageRange(p){ const ds=[]; p.items.forEach(it=>{ if(it.k==='H'){ const 
   return ds.length?ds[0]+' – '+ds[ds.length-1]:''; }
 function renderLogbook(){
   if(!pagesAll.length) return;
+  if(LBX&&LBX.n!==pagesAll.length+':'+allFlights.length) LBX=null;
   pageIdx=Math.max(0,Math.min(pageIdx,pagesAll.length-1));
-  const sel=$('#pagesel');
-  if(sel.options.length!==pagesAll.length){
-    const opt=p=>`<option value="${pagesAll.indexOf(p)}">${lab(p.n)} · ${pageRange(p)}</option>`;
-    sel.innerHTML=`<optgroup label="Libretto cartaceo 1995–2005">${pagesAll.filter(p=>p.kind==='cart').map(opt).join('')}</optgroup><optgroup label="Storico LogTen 1996–2015">${pagesAll.filter(p=>p.kind==='hist').map(opt).join('')}</optgroup><optgroup label="Storico con voli aggiunti">${pagesAll.filter(p=>p.kind==='redo').map(opt).join('')}</optgroup><optgroup label="Pagine nuove">${pagesAll.filter(p=>p.kind==='new').map(opt).join('')}</optgroup>`;
-  }
-  sel.value=pageIdx; $('#prev').disabled=pageIdx===0; $('#next').disabled=pageIdx===pagesAll.length-1;
+  $('#pgpos').textContent=`${lab(pagesAll[pageIdx].n)} · ${pageIdx+1} di ${pagesAll.length}`; $('#prev').disabled=pageIdx===0; $('#next').disabled=pageIdx===pagesAll.length-1;
   const p=pagesAll[pageIdx], T=pageTotals()[pageIdx], n=lab(p.n), rng=pageRange(p), first=pageIdx===0;
   const pad=Array.from({length:ROWS},(_,i)=>p.items[i]||null);
-  const tag=p.kind==='cart'?' · libretto cartaceo':p.kind==='hist'?' · storico LogTen':p.kind==='redo'?' · storico + voli aggiunti':'';
+  const tag='';
   const A=`<div class="pagehead"><strong>PAGINA ${n}A</strong><span>REPORT: ${rng}${tag}</span></div><div class="sheet"><table class="icao">${colgroupA()}${headA()}<tbody>${pad.map(rowA).join('')}</tbody>${footA(T,first)}</table></div>`;
   const B=`<div class="pagehead"><strong>PAGINA ${n}B</strong><span>REPORT: ${rng}${tag}</span></div><div class="sheet"><table class="icao">${colgroupB()}${headB()}<tbody>${pad.map(rowB).join('')}</tbody>${footB(T,first)}</table></div>`;
   $('#pages').innerHTML = view==='A'?A : view==='B'?B : A+B;
@@ -718,12 +716,37 @@ addEventListener('resize',()=>{ clearTimeout(fitSheets.t); fitSheets.t=setTimeou
 addEventListener('orientationchange',()=>setTimeout(fitSheets,250));
 $('#prev').addEventListener('click',()=>{pageIdx--;renderLogbook();});
 $('#next').addEventListener('click',()=>{pageIdx++;renderLogbook();});
-$('#first').addEventListener('click',()=>{pageIdx=0;renderLogbook();});
 const idxKind=k=>{ const i=pagesAll.findIndex(p=>p.kind===k); return i<0?pagesAll.length-1:i; };
-$('#firstnew').addEventListener('click',()=>{pageIdx=idxKind('new');renderLogbook();});
-$('#firstredo').addEventListener('click',()=>{pageIdx=idxKind('redo');renderLogbook();});
 $('#last').addEventListener('click',()=>{pageIdx=pagesAll.length-1;renderLogbook();});
-$('#pagesel').addEventListener('change',e=>{pageIdx=+e.target.value;renderLogbook();});
+/* ---------- ricerca nel libretto ---------- */
+let LBX=null;
+function lbIndex(){
+  const X=[]; const dd=iso=>{ const [y,m,d]=iso.split('-'); return `${d}/${m}/${y.slice(2)} ${d}/${m}/${y} ${iso}`; };
+  pagesAll.forEach((p,pi)=>p.items.forEach((it,ri)=>{ let iso='',txt='',lab2='';
+    if(it.k==='H'){ const h=it.h, d=h.date||h.sdate; iso=d?isoFromDmy(d):''; txt=[h.dplace,h.aplace,h.reg,h.make,h.pic,h.rem,h.stype].filter(Boolean).join(' '); lab2=[h.dplace&&h.aplace?h.dplace+'–'+h.aplace:'',h.make,h.reg].filter(Boolean).join(' · ')||(h.stype?'SIM '+h.stype:''); }
+    else if(it.k==='F'){ const f=it.f; iso=f.d; txt=[flightNo(f),f.from,f.to,icao(f.from),icao(f.to),typeName(f.ac),f.ac,f.reg,f.pic,f.crew].filter(Boolean).join(' '); lab2=[flightNo(f),icao(f.from)+'–'+icao(f.to),typeName(f.ac),f.reg].filter(Boolean).join(' · '); }
+    else if(it.k==='S'){ iso=it.s.d; txt='sim simulatore '+(it.s.type||''); lab2='SIM '+(it.s.type||''); }
+    else return;
+    if(!iso&&!txt) return; X.push({pi,ri,iso,lab:lab2,pg:lab(p.n),hay:(dd(iso||'0000-00-00')+' '+txt+' pagina '+lab(p.n)).toLowerCase()}); }));
+  X.n=pagesAll.length+':'+allFlights.length; return X;
+}
+function lbSearch(q){
+  const box=$('#lbres'); q=q.trim().toLowerCase();
+  if(!q){ box.hidden=true; box.innerHTML=''; return; }
+  if(!LBX) LBX=lbIndex();
+  const tk=q.split(/\s+/).filter(Boolean), res=[]; let n=0;
+  for(const r of LBX){ if(tk.every(t=>r.hay.includes(t))){ n++; if(res.length<60) res.push(r); } }
+  const pgm=/^c?\d{1,3}$/i.test(q)?pagesAll.map((p,i)=>i).filter(i=>{ const l=lab(pagesAll[i].n).toLowerCase(); return l===q||l==='c'+q; }):[];
+  let h=pgm.map(i=>`<button class="sr pg" data-pi="${i}" data-ri="-1"><b>Pagina ${esc(lab(pagesAll[i].n))}</b><span>${esc(pageRange(pagesAll[i]))}</span></button>`).join('');
+  h+=res.map(r=>`<button class="sr" data-pi="${r.pi}" data-ri="${r.ri}"><span class="mono">${r.iso?dmy(r.iso):''}</span><span>${esc(r.lab)}</span><span class="mono pgn">${esc(r.pg)}</span></button>`).join('');
+  box.innerHTML=(h||'<p class="muted" style="margin:6px 4px">Nessun risultato.</p>')+(n>60?`<p class="muted" style="margin:6px 4px;font-size:13px">${n} risultati: ne mostro 60. Scrivi di più per restringere.</p>`:'');
+  box.hidden=false;
+}
+let lbT; $('#lbq').addEventListener('input',e=>{ clearTimeout(lbT); const v=e.target.value; lbT=setTimeout(()=>lbSearch(v),120); });
+$('#lbres').addEventListener('click',e=>{ const b=e.target.closest('.sr'); if(!b) return; pageIdx=+b.dataset.pi; renderLogbook(); const ri=+b.dataset.ri;
+  $('#lbres').hidden=true; if(ri>=0) $$('#pages .sheet tbody').forEach(tb=>{ const tr=tb.children[ri]; if(tr) tr.classList.add('hl'); });
+  scrollTo({top:0}); });
+
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;store.set('lb_view',view);renderLogbook();}));
 document.addEventListener('keydown',e=>{ if(e.target.matches('input,textarea,select')) return; if($('#logbook').hidden) return;
   if(e.key==='ArrowLeft'&&pageIdx>0){pageIdx--;renderLogbook();} if(e.key==='ArrowRight'&&pageIdx<pagesAll.length-1){pageIdx++;renderLogbook();} });
@@ -1160,7 +1183,7 @@ function startApp(files){
   rebuild(); initFilters(); renderSpan();
   $('#loading').hidden=true;
   const h=(location.hash||'#logbook').slice(1); const t=['logbook','voli','stats','import'].includes(h)?h:'logbook';
-  pageIdx=idxKind('new'); showTab(t);
+  pageIdx=pagesAll.length-1; showTab(t);
   nfAirports(); nfToggle(); renderNfList(); updBackupInfo();
   if(DATA_SRC==='idb'){ $('#devdata').hidden=false; const m=DATA_META||{}; $('#devdata-info').textContent='Dati caricati dal file'+(m.built?' del '+m.built:'')+'. Restano solo su questo dispositivo.'; }
 }
