@@ -241,6 +241,21 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
   #printarea .cvprint{white-space:pre-wrap;font:14px/1.5 var(--mono)}
   #printarea table.plist{min-width:0;font-size:11px}#printarea table.plist td,#printarea table.plist th{padding:3px 6px;font-size:11px;position:static}
 }
+
+/* foto */
+.phthumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.phthumbs .th{position:relative;margin:0;width:88px}
+.phthumbs.big .th{width:132px}
+.phthumbs .th img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line2)}
+.phthumbs figcaption{font-size:11px;color:var(--fg3);margin-top:3px;text-align:center}
+.phthumbs .th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:13px;cursor:pointer}
+.phrow .btn svg{vertical-align:-3px;margin-right:4px}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(5,12,24,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-family:var(--cond);font-size:18px}
+.nf-list .row .rowbtns{flex:0 0 auto;display:flex;gap:6px;align-items:center}.nf-list .row .phbtn{border:1px solid var(--line2);background:var(--surface2);color:var(--fg2);font-size:13px;padding:4px 10px;border-radius:8px}
+.phrow .phthumbs .th{width:64px}
 </style>
 
 <header class="top"><div class="in">
@@ -311,6 +326,12 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
 
   <section id="stats" hidden></section>
   <div id="tip" hidden></div>
+  <div class="modal" id="phbox" hidden role="dialog" aria-modal="true" aria-label="Foto del volo"><div class="mbox">
+    <div class="mhead"><b id="ph-title">Foto</b><button class="btn small" id="ph-close" type="button">Chiudi</button></div>
+    <div class="phthumbs big" id="ph-thumbs"></div>
+    <div class="exrow"><button class="btn small" id="ph-addv" type="button">+ Voyage report</button><button class="btn small" id="ph-adda" type="button">+ Report aereo</button><button class="btn small" id="ph-share" type="button">Condividi</button></div>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Le foto restano su questo dispositivo e non sono nel backup.</p>
+    <input type="file" id="ph-in2" accept="image/*" multiple hidden></div></div>
 
   <section id="import" hidden>
     <div class="addgrid">
@@ -342,6 +363,10 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
         </div>
         <p class="nf-auto" id="nf-auto">Inserisci gli orari: equipaggio, ruolo, notte e tempo li calcolo io.</p>
         <div class="f" id="nf-crewwrap"><span id="nf-crewhead">Equipaggio (facoltativo)</span><div id="nf-crewrows"></div></div>
+        <div class="f phrow"><span>Foto (facoltative)</span>
+          <div class="exrow"><button class="btn small" id="ph-v" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Voyage report</button><button class="btn small" id="ph-a" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Report aereo</button></div>
+          <div class="phthumbs" id="nf-photos"></div>
+          <input type="file" id="ph-in" accept="image/*" multiple hidden></div>
         <datalist id="nf-ap"></datalist>
         <div class="bar" style="margin:12px 0 0"><button class="btn primary" id="nf-add">Aggiungi al logbook</button></div>
         <p class="nf-msg" id="nf-msg"></p>
@@ -930,7 +955,7 @@ function analyze(){
   `</tbody></table></div><div class="bar" style="margin-top:12px"><button class="btn primary" id="commit" ${nNew||nUpd?'':'disabled'}>${nNew?'Aggiungi '+nNew+(nNew===1?' volo':' voli'):''}${nNew&&nUpd?' e aggiorna ':nUpd?'Aggiorna ':''}${nUpd?nUpd+(nUpd===1?' tuo volo':' tuoi voli'):''}</button></div>`;
   const c=$('#commit'); if(c) c.addEventListener('click',()=>{
     const upd=new Map(); const add=[];
-    pending.forEach(f=>{ const c=Object.assign({},f); delete c.src; if(c._upd!=null){ const ix=c._upd; delete c._upd; if(extra[ix]&&extra[ix].duty) c.duty=extra[ix].duty; upd.set(ix,c); } else add.push(c); });
+    pending.forEach(f=>{ const c=Object.assign({},f); delete c.src; if(c._upd!=null){ const ix=c._upd; delete c._upd; if(extra[ix]&&extra[ix].duty) c.duty=extra[ix].duty; if(extra[ix]&&extra[ix].ph) c.ph=extra[ix].ph; upd.set(ix,c); } else add.push(c); });
     extra=extra.map((f,i)=>upd.has(i)?upd.get(i):f).concat(add); saveExtras(); pending=[];
     rebuild(); initFilters(); $('#preview').innerHTML=`<p class="note">${nNew?'Aggiunti '+nNew+' voli. ':''}${nUpd?'Aggiornati '+nUpd+' voli con il dato EK. ':''}Il logbook ora arriva a ${pagesAll[pagesAll.length-1].n}B.</p>`; $('#paste').value=''; renderSpan(); renderNfList(); });
 }
@@ -980,12 +1005,13 @@ $('#nf-flt').addEventListener('change',()=>{ // compila rotta e aereo dall'ultim
   if([...$('#nf-ac').options].some(o=>o.value===last.ac)) $('#nf-ac').value=last.ac; });
 function nfMsg(t,c){ const m=$('#nf-msg'); m.textContent=t; m.className='nf-msg'+(c?' '+c:''); }
 function renderNfList(){
-  const box=$('#nf-list'); const man=extra.map((f,i)=>({f,i})).filter(x=>x.f.man);
+  const box=$('#nf-list'); const man=extra.map((f,i)=>({f,i})).filter(x=>x.f.man||(x.f.ph&&x.f.ph.length));
   if(!man.length){ box.innerHTML=''; return; }
-  box.innerHTML='<h3>Voli inseriti da te (da confermare con il report EK)</h3>'+man.map(({f,i})=>`<div class="row"><span class="mono">${dmy(f.d)} · ${flightNo(f)} · ${icao(f.from)}–${icao(f.to)} · ${fmt(f.block)}</span><button data-rm="${i}" title="Togli questo volo" aria-label="Togli questo volo">✕</button></div>`).join('');
+  box.innerHTML='<h3>Voli inseriti da te (da confermare con il report EK)</h3>'+man.map(({f,i})=>`<div class="row"><span class="mono">${dmy(f.d)} · ${flightNo(f)} · ${icao(f.from)}–${icao(f.to)} · ${fmt(f.block)}${f.man?'':' · EK'}</span><span class="rowbtns"><button data-ph="${i}" class="phbtn" title="Foto del volo" aria-label="Foto del volo">Foto${f.ph&&f.ph.length?' ('+f.ph.length+')':''}</button><button data-rm="${i}" title="Togli questo volo" aria-label="Togli questo volo">✕</button></span></div>`).join('');
+  $$('#nf-list [data-ph]').forEach(b=>b.addEventListener('click',()=>phOpen(+b.dataset.ph)));
   $$('#nf-list [data-rm]').forEach(b=>b.addEventListener('click',()=>{
     const i=+b.dataset.rm, f=extra[i]; if(!confirm('Togliere il volo '+flightNo(f)+' del '+dmy(f.d)+'?')) return;
-    extra=extra.filter((_,k)=>k!==i); saveExtras(); rebuild(); initFilters(); renderSpan(); renderNfList(); nfMsg('Volo tolto.','ok'); }));
+    (f.ph||[]).forEach(p=>PH.del(p.id)); extra=extra.filter((_,k)=>k!==i); saveExtras(); rebuild(); initFilters(); renderSpan(); renderNfList(); nfMsg('Volo tolto.','ok'); }));
 }
 $('#nf-add').addEventListener('click',()=>{
   const d=$('#nf-date').value, flt=$('#nf-flt').value.trim().toUpperCase().replace(/^EK\s*/,'').replace(/\s+/g,''),
@@ -1008,13 +1034,59 @@ $('#nf-add').addEventListener('click',()=>{
   const f={d,ac:$('#nf-ac').value,flt:flt.replace(/^(\d+)/,m=>m.padStart(4,'0')),reg:$('#nf-reg').value.trim().toUpperCase(),from,to,atd,ata,block,stick,ca,
     tof:$('#nf-tof').checked?1:0,ldf:$('#nf-ldf').checked?1:0,sdc:$('#nf-sdc').value.trim().toUpperCase(),
     pic:ca?ME_NAME:capName,crew:others.join('; '),man:1,duty:(ca&&n>2)?$('#nf-duty').value:''};
+  if(nfPhotos.length){ f.ph=nfPhotos.slice(); }
   if(f.duty==='aug'){ f.tof=0; f.ldf=0; }
   const nc=nightCalc(f); f.night=nc.night; f.ton=nc.ton?1:0; f.ldn=nc.ldn?1:0; f.apOk=nc.ok;
   const have=new Set(allFlights.map(fkey)); if(have.has(fkey(f))){ nfMsg('Questo volo è già nel logbook.','bad'); return; }
-  extra=extra.concat([f]); saveExtras(); rebuild(); initFilters(); renderSpan(); renderNfList();
+  extra=extra.concat([f]); nfPhotos=[]; nfThumbs(); saveExtras(); rebuild(); initFilters(); renderSpan(); renderNfList();
   nfMsg(`Aggiunto: ${flightNo(f)} ${icao(from)}–${icao(to)}, block ${fmt(block)}, ${n} piloti, ${ca&&n>2?(cmdK(f)?'comandante designato, ':'rinforzo, '):''}loggato ${fmt(seatT(block,n,stick,f.sdc,cmdK(f)))}, notte ${fmt(f.night)}${nc.ok?'':' (aeroporto non in elenco: notte stimata con regola UTC)'}. Il logbook ora arriva a ${pagesAll[pagesAll.length-1].n}B.`,'ok');
   ['nf-flt','nf-reg','nf-atd','nf-ata','nf-stick','nf-sdc'].forEach(id=>{ $('#'+id).value=''; }); ['nf-from','nf-to'].forEach(id=>{ $('#'+id).dataset.t=''; }); $('#nf-oca').checked=true; $('#nf-tof').checked=true; $('#nf-ldf').checked=true; $('#nf-duty').value=''; crewState.length=0; nfToggle();
 });
+/* ---------- foto (Voyage report e report aereo) ---------- */
+const PK={v:'Voyage report',a:'Report aereo'};
+const PH={
+  async tx(mode,fn){ const db=await idb.open(); return new Promise((res,rej)=>{ const tx=db.transaction('photos',mode), st=tx.objectStore('photos'); const r=fn(st); tx.oncomplete=()=>res(r&&r.result); tx.onerror=()=>rej(tx.error); }); },
+  put(rec){ return this.tx('readwrite',s=>s.put(rec,rec.id)); },
+  get(id){ return this.tx('readonly',s=>s.get(id)); },
+  del(id){ return this.tx('readwrite',s=>s.delete(id)).catch(()=>{}); }
+};
+async function shrink(file){
+  const bm=await createImageBitmap(file), s=Math.min(1,2000/Math.max(bm.width,bm.height)), c=document.createElement('canvas');
+  c.width=Math.round(bm.width*s); c.height=Math.round(bm.height*s); c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',0.78));
+}
+let nfPhotos=[], phUrls=[];
+async function phAdd(files,kind,list){
+  for(const f of files){ const blob=await shrink(f), id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await PH.put({id,k:kind,t:new Date().toISOString(),blob}); list.push({id,k:kind}); }
+}
+async function phThumbs(box,list,rm){
+  phUrls.forEach(u=>URL.revokeObjectURL(u)); phUrls=[]; let h='';
+  for(const p of list){ const rec=await PH.get(p.id).catch(()=>null); if(!rec) continue; const u=URL.createObjectURL(rec.blob); phUrls.push(u);
+    h+=`<figure class="th"><a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="${PK[p.k]}"></a><figcaption>${PK[p.k]}</figcaption><button type="button" data-rmph="${p.id}" aria-label="Togli la foto">✕</button></figure>`; }
+  box.innerHTML=h||'<span class="muted" style="font-size:13px">Nessuna foto.</span>';
+  box.querySelectorAll('[data-rmph]').forEach(b=>b.addEventListener('click',()=>rm(b.dataset.rmph)));
+}
+function nfThumbs(){ const box=$('#nf-photos'); if(!nfPhotos.length){ box.innerHTML=''; return; } phThumbs(box,nfPhotos,id=>{ PH.del(id); nfPhotos=nfPhotos.filter(p=>p.id!==id); nfThumbs(); }); }
+let phKind='v', phTarget=null; // phTarget: null = modulo, numero = voli in extra
+function phPick(kind,input){ phKind=kind; input.value=''; input.click(); }
+$('#ph-v').addEventListener('click',()=>phPick('v',$('#ph-in')));
+$('#ph-a').addEventListener('click',()=>phPick('a',$('#ph-in')));
+$('#ph-in').addEventListener('change',async e=>{ const fs=[...e.target.files]; if(!fs.length) return; nfMsg('Salvo le foto…','ok');
+  try{ await phAdd(fs,phKind,nfPhotos); nfThumbs(); nfMsg(`${fs.length} foto aggiunte. Restano sul dispositivo.`,'ok'); }catch(err){ nfMsg('Non riesco a salvare la foto: '+(err&&err.message||err),'bad'); } });
+function phOpen(i){ phTarget=i; const f=extra[i]; $('#ph-title').textContent=`Foto · ${flightNo(f)} ${icao(f.from)}–${icao(f.to)} · ${dmy(f.d)}`; $('#phbox').hidden=false; phDraw(); }
+function phDraw(){ const f=extra[phTarget]; phThumbs($('#ph-thumbs'),f.ph||[],id=>{ PH.del(id); f.ph=(f.ph||[]).filter(p=>p.id!==id); if(!f.ph.length) delete f.ph; saveExtras(); phDraw(); renderNfList(); }); }
+$('#ph-close').addEventListener('click',()=>{ $('#phbox').hidden=true; phTarget=null; });
+$('#phbox').addEventListener('click',e=>{ if(e.target.id==='phbox') $('#ph-close').click(); });
+$('#ph-addv').addEventListener('click',()=>phPick('v',$('#ph-in2')));
+$('#ph-adda').addEventListener('click',()=>phPick('a',$('#ph-in2')));
+$('#ph-in2').addEventListener('change',async e=>{ const fs=[...e.target.files]; if(!fs.length||phTarget==null) return; const f=extra[phTarget]; f.ph=f.ph||[];
+  try{ await phAdd(fs,phKind,f.ph); saveExtras(); phDraw(); renderNfList(); }catch(err){ alert('Non riesco a salvare la foto: '+(err&&err.message||err)); } });
+$('#ph-share').addEventListener('click',async()=>{ const f=extra[phTarget]; const files=[];
+  for(const p of f.ph||[]){ const rec=await PH.get(p.id).catch(()=>null); if(rec) files.push(new File([rec.blob],`${f.d}-EK${String(f.flt).replace(/^0+/,'')}-${PK[p.k].replace(' ','-')}-${files.length+1}.jpg`,{type:'image/jpeg'})); }
+  if(!files.length) return;
+  if(navigator.canShare&&navigator.canShare({files})){ try{ await navigator.share({files,title:'Foto volo'}); }catch(e){} }
+  else files.forEach(file=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }); });
 /* ---------- backup ---------- */
 const bkSig=()=>{ const s=JSON.stringify([extra,extraSims]); let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return h; };
 function saveExtras(){ store.set('lb_extra',extra); store.set('lb_sims',extraSims);
@@ -1046,7 +1118,7 @@ function renderSpan(){ const first=entries[0], last=entries[entries.length-1]; i
 /* ---------- avvio ---------- */
 const DATA_KEYS=['history','flights','gap','fixes','crewn','crewx','paper','sims','owner'];
 const idb={
-  open(){ return new Promise((res,rej)=>{ const q=indexedDB.open('logbook-data',1); q.onupgradeneeded=()=>q.result.createObjectStore('kv'); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); },
+  open(){ return new Promise((res,rej)=>{ const q=indexedDB.open('logbook-data',2); q.onupgradeneeded=()=>{ const d=q.result; if(!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); if(!d.objectStoreNames.contains('photos')) d.createObjectStore('photos'); }; q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); },
   async get(k){ const db=await this.open(); return new Promise((res,rej)=>{ const r=db.transaction('kv').objectStore('kv').get(k); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
   async set(k,v){ const db=await this.open(); return new Promise((res,rej)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); },
   async del(k){ const db=await this.open(); return new Promise((res,rej)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
