@@ -269,6 +269,7 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
           <label><input type="checkbox" id="nf-tof" checked>Decollo fatto da me</label>
           <label><input type="checkbox" id="nf-ldf" checked>Atterraggio fatto da me</label>
         </div>
+        <label class="f" id="nf-dutywrap" hidden>Ruolo nell'equipaggio rinforzato<select id="nf-duty"><option value="">Automatico (da decollo e atterraggio)</option><option value="op">Operativo: comandante designato (Block intero)</option><option value="aug">Rinforzo (solo tempo al posto di pilota)</option></select></label>
         <p class="nf-auto" id="nf-auto">Inserisci gli orari: equipaggio, ruolo, notte e tempo li calcolo io.</p>
         <details class="nfmore"><summary>Dettagli (facoltativi)</summary>
           <div class="nf-grid" style="margin-top:10px">
@@ -444,11 +445,12 @@ const crewN=f=>1+(f.crew?String(f.crew).split(';').filter(x=>x.trim()).length:1)
 const isCmd=f=>!!f.ca&&!(f.crew?String(f.crew).split(';').some(x=>/\sCA$/.test(x.trim())):false);
 // con un altro CA a bordo il comandante non è noto: stima, metà dei voli comandante (Block intero) e metà rinforzo
 // Da CA con 3 o più piloti: il comandante designato fa decollo e atterraggio e logga tutto il Block come PIC (CAP 804 E.10.1). Nel tratto senza un tuo decollo o atterraggio sei di rinforzo: conta il tempo al posto di pilota.
-const cmdK=f=>isCmd(f)?true:(f.ca&&crewN(f)>=3&&(f.tof||f.ldf||f.est===1)?true:false);
+const EST_END='2026-12-16'; // la stima metà e metà vale solo per i voli fino a questa data; dopo si dichiara nel modulo
+const cmdK=f=>isCmd(f)?true:(f.ca&&crewN(f)>=3&&f.duty!=='aug'&&(f.duty==='op'||f.tof||f.ldf||f.est===1)?true:false);
 // stima: sui voli da CA con 3 o più piloti senza tuo decollo né atterraggio, uno sì e uno no in ordine di data è tempo da comandante designato (Block intero), l'altro da rinforzo
 function markEst(list){ let k=0;
   const nm=f=>new Set(String(f.crew||'').split(';').map(x=>x.trim()).filter(Boolean)), same=(a,b)=>a.size===b.size&&[...a].every(x=>b.has(x));
-  list.forEach((f,i)=>{ f.est=0; if(!f.ca||crewN(f)<3||isCmd(f)||f.tof||f.ldf||isChk(f.sdc)) return;
+  list.forEach((f,i)=>{ f.est=0; if(!f.ca||crewN(f)<3||isCmd(f)||f.tof||f.ldf||f.duty||f.man||f.d>EST_END||isChk(f.sdc)) return;
     for(const j of [i-1,i+1]){ const q=list[j]; if(q&&q.from===f.to&&q.to===f.from&&Math.abs(Date.parse(q.d)-Date.parse(f.d))<=6*864e5&&same(nm(q),nm(f))&&(q.tof||q.ldf)) return; }
     f.est=(k++%2===0)?1:2; }); }
 // tempo al posto di pilota (normativa): Block con 2 piloti, per il comandante e per i voli di check o training; altrimenti 2/3 (3 piloti) o 1/2 (4 o più) del Block, mai sotto lo Stick EK
@@ -793,7 +795,7 @@ function analyze(){
   `</tbody></table></div><div class="bar" style="margin-top:12px"><button class="btn primary" id="commit" ${nNew||nUpd?'':'disabled'}>${nNew?'Aggiungi '+nNew+(nNew===1?' volo':' voli'):''}${nNew&&nUpd?' e aggiorna ':nUpd?'Aggiorna ':''}${nUpd?nUpd+(nUpd===1?' tuo volo':' tuoi voli'):''}</button></div>`;
   const c=$('#commit'); if(c) c.addEventListener('click',()=>{
     const upd=new Map(); const add=[];
-    pending.forEach(f=>{ const c=Object.assign({},f); delete c.src; if(c._upd!=null){ const ix=c._upd; delete c._upd; upd.set(ix,c); } else add.push(c); });
+    pending.forEach(f=>{ const c=Object.assign({},f); delete c.src; if(c._upd!=null){ const ix=c._upd; delete c._upd; if(extra[ix]&&extra[ix].duty) c.duty=extra[ix].duty; upd.set(ix,c); } else add.push(c); });
     extra=extra.map((f,i)=>upd.has(i)?upd.get(i):f).concat(add); saveExtras(); pending=[];
     rebuild(); initFilters(); $('#preview').innerHTML=`<p class="note">${nNew?'Aggiunti '+nNew+' voli. ':''}${nUpd?'Aggiornati '+nUpd+' voli con il dato EK. ':''}Il logbook ora arriva a ${pagesAll[pagesAll.length-1].n}B.</p>`; $('#paste').value=''; renderSpan(); renderNfList(); });
 }
@@ -829,8 +831,10 @@ function nfCrewRows(){
 $('#nf-crewrows').addEventListener('input',e=>{ const i=e.target.dataset.cn; if(i!=null) crewState[+i]=Object.assign(crewState[+i]||{},{name:e.target.value}); });
 $('#nf-crewrows').addEventListener('change',e=>{ const i=e.target.dataset.cr; if(i!=null) crewState[+i]=Object.assign(crewState[+i]||{},{role:e.target.value}); });
 $('#nf-oca').addEventListener('change',nfCrewRows);
+$('#nf-duty').addEventListener('change',()=>{ const v=$('#nf-duty').value, a=$('#nf-tof'), b=$('#nf-ldf');
+  if(v==='aug'){ a.checked=false; b.checked=false; } else if(v==='op'&&!a.checked&&!b.checked){ a.checked=true; b.checked=true; } });
 function nfToggle(){ const ca=$('#nf-role').value==='CA', n=nfPilots(), b=nfBlock();
-  $('#nf-ocawrap').hidden=!(ca&&n>2); nfCrewRows();
+  $('#nf-ocawrap').hidden=!(ca&&n>2); $('#nf-dutywrap').hidden=!(ca&&n>2); nfCrewRows();
   $('#nf-auto').textContent=b?`Block ${fmt(b)} · ${n} piloti${$('#nf-n').value?'':' (automatico)'} · ${ca?'comandante':'primo ufficiale'}. Notte, decolli di notte e tempo al posto di pilota li calcolo io.`:'Inserisci gli orari: equipaggio, ruolo, notte e tempo li calcolo io.'; }
 ['nf-role','nf-n','nf-atd','nf-ata'].forEach(id=>{ $('#'+id).addEventListener('input',nfToggle); $('#'+id).addEventListener('change',nfToggle); });
 ['nf-from','nf-to'].forEach(id=>$('#'+id).addEventListener('input',e=>{ e.target.dataset.t=e.target.value?'1':''; }));
@@ -869,12 +873,13 @@ $('#nf-add').addEventListener('click',()=>{
     others.push(nm?nm+' '+rl:(rl==='CA'?(ca?'Altro comandante CA':'Comandante CA'):'Pilota FO')); }
   const f={d,ac:$('#nf-ac').value,flt:flt.replace(/^(\d+)/,m=>m.padStart(4,'0')),reg:$('#nf-reg').value.trim().toUpperCase(),from,to,atd,ata,block,stick,ca,
     tof:$('#nf-tof').checked?1:0,ldf:$('#nf-ldf').checked?1:0,sdc:$('#nf-sdc').value.trim().toUpperCase(),
-    pic:ca?ME_NAME:capName,crew:others.join('; '),man:1};
+    pic:ca?ME_NAME:capName,crew:others.join('; '),man:1,duty:(ca&&n>2)?$('#nf-duty').value:''};
+  if(f.duty==='aug'){ f.tof=0; f.ldf=0; }
   const nc=nightCalc(f); f.night=nc.night; f.ton=nc.ton?1:0; f.ldn=nc.ldn?1:0; f.apOk=nc.ok;
   const have=new Set(allFlights.map(fkey)); if(have.has(fkey(f))){ nfMsg('Questo volo è già nel logbook.','bad'); return; }
   extra=extra.concat([f]); saveExtras(); rebuild(); initFilters(); renderSpan(); renderNfList();
-  nfMsg(`Aggiunto: ${flightNo(f)} ${icao(from)}–${icao(to)}, block ${fmt(block)}, ${n} piloti, notte ${fmt(f.night)}${nc.ok?'':' (aeroporto non in elenco: notte stimata con regola UTC)'}. Il logbook ora arriva a ${pagesAll[pagesAll.length-1].n}B.`,'ok');
-  ['nf-flt','nf-reg','nf-atd','nf-ata','nf-stick','nf-sdc'].forEach(id=>{ $('#'+id).value=''; }); ['nf-from','nf-to'].forEach(id=>{ $('#'+id).dataset.t=''; }); $('#nf-oca').checked=true; crewState.length=0; nfToggle();
+  nfMsg(`Aggiunto: ${flightNo(f)} ${icao(from)}–${icao(to)}, block ${fmt(block)}, ${n} piloti, ${ca&&n>2?(cmdK(f)?'comandante designato, ':'rinforzo, '):''}loggato ${fmt(seatT(block,n,stick,f.sdc,cmdK(f)))}, notte ${fmt(f.night)}${nc.ok?'':' (aeroporto non in elenco: notte stimata con regola UTC)'}. Il logbook ora arriva a ${pagesAll[pagesAll.length-1].n}B.`,'ok');
+  ['nf-flt','nf-reg','nf-atd','nf-ata','nf-stick','nf-sdc'].forEach(id=>{ $('#'+id).value=''; }); ['nf-from','nf-to'].forEach(id=>{ $('#'+id).dataset.t=''; }); $('#nf-oca').checked=true; $('#nf-tof').checked=true; $('#nf-ldf').checked=true; $('#nf-duty').value=''; crewState.length=0; nfToggle();
 });
 /* ---------- backup ---------- */
 const bkSig=()=>{ const s=JSON.stringify([extra,extraSims]); let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return h; };
