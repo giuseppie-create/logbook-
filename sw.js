@@ -1,5 +1,5 @@
 /* Service worker del Logbook: tiene in cache solo l'app (HTML, icone, font). I dati personali stanno in IndexedDB e non passano da qui. */
-const VER = 'logbook-shell-v16';
+const VER = 'logbook-shell-v17';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/barlow-latin-400-normal.woff2',
   'fonts/barlow-latin-500-normal.woff2',
