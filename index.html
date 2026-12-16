@@ -23,7 +23,7 @@
 /* Layout: app chrome (header, tabs, tools) in cool neutrals; the logbook pages are paper objects with ruled ICAO tables, scrolled inside their own frame. */
 :root{
   --bg:#EDF0F5; --surface:#FFFFFF; --surface2:#F3F5F9; --fg:#0F1B2D; --fg2:#42536B; --fg3:#63748C;
-  --line:#DCE2EB; --accent:#1D55C7; --accent-fg:#FFFFFF; --accent-soft:#E3ECFB;
+  --line:#DCE2EB; --line2:#B4C0D2; --accent:#1D55C7; --accent-fg:#FFFFFF; --accent-soft:#E3ECFB;
   --cover:#12284A; --cover2:#0C1C36; --cover-fg:#FFFFFF; --cover-mute:#9FB1CC; --gold:#E0BA6A; --bar:#FFFFFF;
   --sim:#0A6C80; --sim-soft:#DDF1F5; --ok:#117A3D; --ok-soft:#DFF3E6; --warn:#9A5B00; --warn-soft:#FBEFD5; --bad:#B42318; --bad-soft:#FBE4E1;
   --paper:#FCFCFA; --paper2:#EEF0ED; --ink:#14181D; --rule:#2B3139; --paper-sim:#D8EDF1; --paper-mute:#6B737D;
@@ -33,12 +33,12 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#09111D; --surface:#111D2E; --surface2:#172639; --fg:#E6EDF7; --fg2:#B1BFD3; --fg3:#8497B1;
-  --line:#22344C; --accent:#7FAAFF; --accent-fg:#08111F; --accent-soft:#17305B; --cover:#0E2038; --cover2:#08142A; --bar:#0F1A2B;
+  --line:#22344C; --line2:#47617F; --accent:#7FAAFF; --accent-fg:#08111F; --accent-soft:#17305B; --cover:#0E2038; --cover2:#08142A; --bar:#0F1A2B;
   --sim:#62C6D8; --sim-soft:#11323B; --ok:#5ED18A; --ok-soft:#10301F; --warn:#F0B652; --warn-soft:#3A2A0C; --bad:#FF8A80; --bad-soft:#3E1714;
   --paper:#E9EAE6; --paper2:#D9DBD5; --ink:#101317; --rule:#2F353C; --paper-sim:#C7E2E8; --paper-mute:#59616B; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#09111D; --surface:#111D2E; --surface2:#172639; --fg:#E6EDF7; --fg2:#B1BFD3; --fg3:#8497B1;
-  --line:#22344C; --accent:#7FAAFF; --accent-fg:#08111F; --accent-soft:#17305B; --cover:#0E2038; --cover2:#08142A; --bar:#0F1A2B;
+  --line:#22344C; --line2:#47617F; --accent:#7FAAFF; --accent-fg:#08111F; --accent-soft:#17305B; --cover:#0E2038; --cover2:#08142A; --bar:#0F1A2B;
   --sim:#62C6D8; --sim-soft:#11323B; --ok:#5ED18A; --ok-soft:#10301F; --warn:#F0B652; --warn-soft:#3A2A0C; --bad:#FF8A80; --bad-soft:#3E1714;
   --paper:#E9EAE6; --paper2:#D9DBD5; --ink:#101317; --rule:#2F353C; --paper-sim:#C7E2E8; --paper-mute:#59616B; color-scheme:dark}
 *{box-sizing:border-box}
@@ -78,7 +78,9 @@ section[hidden]{display:none}
 .seg button{background:none;border:0;padding:10px 16px;min-height:42px;cursor:pointer;font-weight:500;color:var(--fg2);border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
-select,input[type=text],input[type=search],input[type=date],input[type=time],input[type=number],textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:42px}
+select,input[type=text],input[type=search],input[type=date],input[type=time],input[type=number],textarea{background:var(--surface2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;min-height:42px}
+input[type=date],input[type=time]{min-width:0;max-width:100%;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+select:disabled,input:disabled{opacity:.7}
 label.f,div.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--fg3);font-weight:500}
 .muted{color:var(--fg3)}
 .pill{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 9px;border-radius:99px;font-family:var(--cond);letter-spacing:.02em}
@@ -148,6 +150,23 @@ ul.checks .mono{font-size:13.5px}
 /* import */
 textarea.paste{width:100%;min-height:170px;font-family:var(--mono);font-size:12.5px;line-height:1.4;white-space:pre;overflow:auto}
 .prev-sum{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+
+.addgrid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.nf-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;margin:12px 0 4px}.nf-row .nf-checks{margin:0}.nf-row .f{min-width:240px;flex:1}
+#newflight h2,#simcard h2,#backupcard h2{margin:0 0 10px}
+.addside{display:grid;gap:16px}
+.bkrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bkrow strong{margin-right:auto;font-size:17px}
+.btn.small{padding:7px 14px;min-height:36px;font-size:14px}
+details.sect{margin-top:12px;padding:0}details.sect>summary{cursor:pointer;font-weight:600;padding:14px 18px;list-style-position:inside}details.sect>div{padding:0 18px 16px}
+@media(min-width:600px) and (max-width:899px){#newflight .g1,#newflight .g2{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){
+  .addgrid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  #newflight input,#newflight select{padding:10px 9px}
+  #newflight .g1{grid-template-columns:1.45fr 1fr .85fr .85fr 1.1fr 1.1fr}
+  #newflight .g2{grid-template-columns:1.4fr 1fr 1.3fr .75fr .9fr 1.1fr;margin-top:10px}
+  #nf-crewrows{display:grid;grid-template-columns:1fr 1fr;gap:8px}#nf-crewrows .crewrow{margin-top:0}
+  #newflight .f{font-size:13px}
+}
 .nf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .nf-grid input,.nf-grid select{width:100%;min-width:0;box-sizing:border-box;font-size:16px}
 .nf-checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;font-size:14px;color:var(--fg2)}
@@ -254,10 +273,10 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
   <section id="stats" hidden></section>
 
   <section id="import" hidden>
-    <div class="grid2">
+    <div class="addgrid">
       <div class="card" id="newflight">
         <h2>Nuovo volo <small>orari UTC, come nel report EK</small></h2>
-        <div class="nf-grid">
+        <div class="nf-grid g1">
           <label class="f">Data<input type="date" id="nf-date"></label>
           <label class="f">Volo<input type="text" id="nf-flt" placeholder="EK713" autocapitalize="characters" autocomplete="off"></label>
           <label class="f">Da<input type="text" id="nf-from" maxlength="3" placeholder="DXB" list="nf-ap" autocapitalize="characters" autocomplete="off"></label>
@@ -265,42 +284,57 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
           <label class="f">Partenza UTC<input type="time" id="nf-atd"></label>
           <label class="f">Arrivo UTC<input type="time" id="nf-ata"></label>
         </div>
-        <div class="nf-checks">
-          <label><input type="checkbox" id="nf-tof" checked>Decollo fatto da me</label>
-          <label><input type="checkbox" id="nf-ldf" checked>Atterraggio fatto da me</label>
+        <div class="nf-grid g2">
+          <label class="f">Aereo<select id="nf-ac"><option value="77W">B777-300ER</option><option value="77L">B777-200LR</option><option value="77X">B777F</option><option value="777">B777-200</option></select></label>
+          <label class="f">Registrazione<input type="text" id="nf-reg" placeholder="A6E…" autocapitalize="characters" autocomplete="off"></label>
+          <label class="f">Ruolo<select id="nf-role"><option value="CA">Comandante</option><option value="FO">Primo ufficiale</option></select></label>
+          <label class="f">Piloti<select id="nf-n"><option value="">Auto</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+          <label class="f">Stick h:mm<input type="text" id="nf-stick" placeholder="h:mm" inputmode="numeric" autocomplete="off"></label>
+          <label class="f">Tipo di volo<select id="nf-sdc"><option value="">Normale</option><option value="LC">Check o training</option></select></label>
         </div>
-        <label class="f" id="nf-dutywrap" hidden>Con 3 o più piloti: ruolo nell'equipaggio<select id="nf-duty"><option value="">Automatico (da decollo e atterraggio)</option><option value="op">Operativo: comandante designato (Block intero)</option><option value="aug">Rinforzo (solo tempo al posto di pilota)</option></select></label>
-        <p class="nf-auto" id="nf-auto">Inserisci gli orari: equipaggio, ruolo, notte e tempo li calcolo io.</p>
-        <details class="nfmore"><summary>Dettagli (facoltativi)</summary>
-          <div class="nf-grid" style="margin-top:10px">
-            <label class="f">Aereo<select id="nf-ac"><option value="77W">B777-300ER</option><option value="77L">B777-200LR</option><option value="77X">B777F</option><option value="777">B777-200</option></select></label>
-            <label class="f">Registrazione<input type="text" id="nf-reg" placeholder="A6E…" autocapitalize="characters" autocomplete="off"></label>
-            <label class="f">Ruolo<select id="nf-role"><option value="CA">Comandante</option><option value="FO">Primo ufficiale</option></select></label>
-            <label class="f">Piloti a bordo<select id="nf-n"><option value="">Automatico</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
-            <label class="f">Stick h:mm<input type="text" id="nf-stick" placeholder="h:mm" inputmode="numeric" autocomplete="off"></label>
-            <label class="f">Tipo di volo<select id="nf-sdc"><option value="">Normale</option><option value="LC">Check, training o line check (Block intero)</option></select></label>
+        <div class="nf-row">
+          <div class="nf-checks">
+            <label><input type="checkbox" id="nf-tof" checked>Decollo fatto da me</label>
+            <label><input type="checkbox" id="nf-ldf" checked>Atterraggio fatto da me</label>
+            <label id="nf-ocawrap"><input type="checkbox" id="nf-oca" checked>Altro comandante a bordo</label>
           </div>
-          <div class="nf-checks"><label id="nf-ocawrap"><input type="checkbox" id="nf-oca" checked>C'è un altro comandante a bordo</label></div>
-          <div class="f" id="nf-crewwrap" style="margin-top:12px"><span id="nf-crewhead">Equipaggio (facoltativo)</span><div id="nf-crewrows"></div></div>
-        </details>
+          <label class="f" id="nf-dutywrap" hidden>Crew duty (3+ pilots)<select id="nf-duty"><option value="">Automatic (from takeoff and landing)</option><option value="op">Operating (designated commander)</option><option value="aug">Augmenting (relief)</option></select></label>
+        </div>
+        <p class="nf-auto" id="nf-auto">Inserisci gli orari: equipaggio, ruolo, notte e tempo li calcolo io.</p>
+        <div class="f" id="nf-crewwrap"><span id="nf-crewhead">Equipaggio (facoltativo)</span><div id="nf-crewrows"></div></div>
         <datalist id="nf-ap"></datalist>
         <div class="bar" style="margin:12px 0 0"><button class="btn primary" id="nf-add">Aggiungi al logbook</button></div>
         <p class="nf-msg" id="nf-msg"></p>
         <div class="nf-list" id="nf-list"></div>
       </div>
-      <div class="card" id="backupcard">
-        <h2>Backup <small>voli e sessioni aggiunti a mano</small></h2>
-        <p id="bk-info" style="color:var(--fg2);font-size:14px;line-height:1.5;margin-top:0"></p>
-        <div class="bar" style="margin-bottom:0">
-          <button class="btn primary" id="bk-save">Salva backup</button>
-          <label class="btn" style="cursor:pointer"><input type="file" id="bk-file" accept=".json,application/json" hidden>Ripristina da backup…</label>
+      <div class="addside">
+        <div class="card" id="simcard">
+          <h2>Sessione SIM</h2>
+          <div class="nf-grid g3">
+            <label class="f">Data<input type="date" id="s-date"></label>
+            <label class="f">Durata h:mm<input type="text" id="s-dur" placeholder="3:00" inputmode="numeric" autocomplete="off"></label>
+            <label class="f" style="grid-column:1/-1">Tipo di sessione (testo libero)<input type="text" id="s-type" placeholder="es. EBT, MH, supporto" autocomplete="off"></label>
+            <label class="f" style="grid-column:1/-1">Qualifica simulatore (facoltativa)<input type="text" id="s-q" placeholder="si compila più tardi" autocomplete="off"></label>
+          </div>
+          <div class="bar" style="margin:10px 0 0"><button class="btn primary" id="s-add">Aggiungi sessione</button></div>
+          <p class="muted" id="s-msg" style="margin:6px 0 0;font-size:13px"></p>
+          <details class="nfmore" style="margin-top:8px"><summary>Elenco sessioni <small id="simcount"></small></summary>
+            <div class="tablewrap" style="max-height:220px;overflow:auto;margin-top:8px"><table class="grid" id="simtable" style="min-width:380px"></table></div>
+          </details>
+          <p class="muted" id="storemsg" style="margin:8px 0 0;font-size:12.5px"></p>
         </div>
-        <p class="nf-msg" id="bk-msg"></p>
-        <p class="muted" style="font-size:12.5px;margin:6px 0 0">Il backup è un piccolo file: salvalo in File o mandamelo insieme al report EK e ai Voyage report, così lo consolido nel logbook.</p>
+        <div class="card" id="backupcard">
+          <div class="bkrow"><strong>Backup</strong>
+            <button class="btn primary small" id="bk-save">Salva</button>
+            <label class="btn small" style="cursor:pointer"><input type="file" id="bk-file" accept=".json,application/json" hidden>Ripristina…</label>
+          </div>
+          <p id="bk-info" style="color:var(--fg2);font-size:13px;line-height:1.4;margin:8px 0 0"></p>
+          <p class="nf-msg" id="bk-msg"></p>
+        </div>
       </div>
-      <div class="card">
-        <h2>Importa voli <small>report EK, testo con tabulazioni</small></h2>
-        <p class="muted" style="margin-top:0">Incolla le righe del Flight Time Report (anche solo quelle nuove) oppure scegli il file. Ogni riga viene controllata prima di entrare nel logbook, e notte e giorno sono calcolati da orari e rotta.</p>
+    </div>
+    <details class="card sect"><summary>Importa voli dal report EK</summary><div>
+<p class="muted" style="margin-top:0">Incolla le righe del Flight Time Report (anche solo quelle nuove) oppure scegli il file. Ogni riga viene controllata prima di entrare nel logbook, e notte e giorno sono calcolati da orari e rotta.</p>
         <textarea class="paste" id="paste" placeholder="11-JAN-2017&#9;77W&#9;0714&#9;A6EBK&#9;HRE&#9;LUN&#9;17:02&#9;18:14&#9;1:12&#9;1:12&#9;Y&#9;Y&#9;&#9;Cognome(100001-CA),Nome(100002-FO)"></textarea>
         <div class="bar" style="margin-top:10px">
           <input type="file" id="file" accept=".txt,.tsv,.csv,text/plain">
@@ -308,39 +342,18 @@ details.mini{margin-top:6px;font-size:12px;line-height:1.5;color:var(--fg2)}
           <button class="btn" id="clear">Svuota</button>
         </div>
         <div id="preview"></div>
-      </div>
-      <div class="card">
-        <h2>Regola per equipaggio rinforzato <small>fissa, dalla normativa</small></h2>
+    </div></details>
+    <details class="card sect"><summary>Regola per equipaggio rinforzato</summary><div>
         <p class="muted" style="font-size:13px;margin:0">Con due piloti si logga tutto il Block. Con tre o più piloti il comandante designato logga tutto il volo come PIC (AMC1 FCL.050(b)(1)(i); CAP 804 E.10.1). Gli altri piloti loggano solo il tempo in cui occupano un posto di pilota (AMC1 FCL.050(b)(3); CAP 804 E.10.2; FOCA 2.3.3): quel tempo vale per Tempo totale, Multi-pilot, IFR, Notte e P1 o Co-pilota. Il tempo al posto di pilota è un terzo di riposo con 3 piloti (due terzi del Block) e la metà con 4 o più, ma mai meno dello Stick EK, che resta il riferimento ufficiale. I voli con codice SDC di check o training (T, G, LT, ST, B72, FC7, RC, CM) si loggano interi. Il numero di piloti viene dall'elenco equipaggio EK (dal 2015).</p>
-      </div>
-      <div class="card">
-        <h2>Sessioni SIM <small id="simcount"></small></h2>
-        <div class="bar">
-          <label class="f">EBT, per sessione (h:mm)<input type="text" id="simebt" value="3:00" size="6" class="mono"></label>
-          <label class="f">Manual Handling (h:mm)<input type="text" id="simmh" value="2:00" size="6" class="mono"></label>
-          <span class="muted" style="font-size:13px;max-width:38ch">Vale per le sessioni etags EK 2021–2026 (solo Manual Handling ed EBT) e per quelle aggiunte. Le sessioni LogTen 1996–2017 e quelle dal libretto hanno la loro durata.</span>
-        </div>
-        <div class="tablewrap" style="max-height:340px;overflow:auto"><table class="grid" id="simtable" style="min-width:420px"></table></div>
-        <h2 style="margin-top:18px;font-size:15px">Aggiungi sessione</h2>
-        <div class="bar">
-          <label class="f">Data<input type="date" id="s-date"></label>
-          <label class="f">Sessione<select id="s-kind"><option value="B777 EBT">EBT (3:00)</option><option value="B777 MANUAL HANDLING">Manual handling (2:00)</option></select></label>
-          <label class="f" style="flex:1;min-width:140px">Nota (facoltativa)<input type="text" id="s-type" placeholder="MOD 1 SES 1" autocomplete="off"></label>
-          <button class="btn" id="s-add">Aggiungi</button>
-        </div>
-        <p class="muted" id="s-msg" style="margin:0;font-size:13px"></p>
-        <p class="muted" id="storemsg" style="margin:14px 0 0;font-size:12.5px"></p>
-      </div>
-    </div>
-    <div class="card" id="devdata" style="margin-top:16px" hidden>
-      <h2 style="margin-top:0">Dati sul dispositivo</h2>
+    </div></details>
+    <details class="card sect" id="devdata" hidden><summary>Dati sul dispositivo</summary><div>
       <p id="devdata-info" style="color:var(--fg2);font-size:14px;line-height:1.5"></p>
       <div class="bar" style="margin-bottom:0">
         <label class="btn" style="cursor:pointer"><input type="file" id="datafile2" accept=".json,application/json" hidden>Sostituisci con un nuovo file…</label>
         <button class="btn" id="devdata-del">Rimuovi i dati da questo dispositivo</button>
       </div>
       <p id="devdata-msg" style="color:var(--fg3);font-size:13px;min-height:1.4em"></p>
-    </div>
+    </div></details>
   </section>
 </main>
 </div>
@@ -595,7 +608,7 @@ function rowB(it){
   if(!it||it.k==='E') return `<tr class="empty">${E.repeat(11)}</tr>`;
   if(it.k==='H'){ const hb=histShown(it);
     return `<tr class="${it.sim?'sim':''}">${cells(hb,B_FIELDS,B_CLS)}</tr>`; }
-  if(it.k==='S') return `<tr class="sim">${E.repeat(7)}<td>${dmy(it.s.d)}</td><td class="txt">${esc(it.s.type)}</td><td>${fmt(it.s.min)}</td><td></td></tr>`;
+  if(it.k==='S') return `<tr class="sim">${E.repeat(7)}<td>${dmy(it.s.d)}</td><td class="txt">${esc(it.s.type)}${it.s.q?' · '+esc(it.s.q):''}</td><td>${fmt(it.s.min)}</td><td></td></tr>`;
   const f=it.f, m=metrics(it);
   const rem=flightNo(f)+(crewN(f)>2?` · ${crewN(f)} piloti`:'')+(f.stick<f.block?` · stick ${fmt(f.stick)}`:'');
   return `<tr><td>${fmt(m.night,true)}</td><td>${fmt(m.ifr)}</td><td>${fmt(m.p1,true)}</td><td></td><td>${fmt(m.cop,true)}</td><td></td><td></td><td></td><td></td><td></td><td class="rem">${rem}</td></tr>`;
@@ -809,14 +822,11 @@ function renderSims(){
   $('#simcount').textContent=`${allSims.length} sessioni · ${fmt(allSims.reduce((a,s)=>a+s.min,0))}`;
   setStoreMsg();
 }
-[['#simebt','lb_simebt',()=>simEbt,v=>{simEbt=v;}],['#simmh','lb_simmh',()=>simMh,v=>{simMh=v;}]].forEach(([sel,key,get,set])=>{
-  $(sel).value=fmt(get());
-  $(sel).addEventListener('change',e=>{ if(!/^(\d+):([0-5]\d)$/.test(e.target.value.trim())){ e.target.value=fmt(get()); return; }
-    set(hm(e.target.value)); store.set(key,fmt(get())); rebuild(); renderSims(); }); });
-$('#s-add').addEventListener('click',()=>{ const d=$('#s-date').value, note=$('#s-type').value.trim(), msg=$('#s-msg');
+$('#s-add').addEventListener('click',()=>{ const d=$('#s-date').value, tx=$('#s-type').value.trim(), dur=$('#s-dur').value.trim(), q=$('#s-q').value.trim(), msg=$('#s-msg');
   if(!d){ msg.textContent='Serve la data.'; return; }
-  const t=($('#s-kind').value+(note?' '+note:'')).toUpperCase();
-  extraSims=extraSims.concat([{d,type:t}]); saveExtras(); rebuild(); renderSims(); msg.textContent='Sessione aggiunta ('+(/MANUAL/.test(t)?fmt(simMh):fmt(simEbt))+').'; $('#s-type').value=''; });
+  if(dur&&!/^\d+:[0-5]\d$/.test(dur)){ msg.textContent='Durata non valida, scrivi h:mm.'; return; }
+  const type=(tx||'SIM').toUpperCase(), m=dur?hm(dur):(/MANUAL|\bMH\b|HANDLING/i.test(type)?simMh:simEbt);
+  extraSims=extraSims.concat([Object.assign({d,type,m},q?{q}:{})]); saveExtras(); rebuild(); renderSims(); msg.textContent='Sessione aggiunta ('+fmt(m)+').'; ['s-type','s-dur','s-q'].forEach(id=>{ $('#'+id).value=''; }); });
 function nfAirports(){ const dl=$('#nf-ap'); if(dl&&!dl.children.length) dl.innerHTML=Object.keys(AIRPORTS).sort().map(k=>'<option value="'+k+'">').join(''); }
 const autoN=b=>b<=480?2:b<720?3:4;
 function nfBlock(){ const a=$('#nf-atd').value, z=$('#nf-ata').value; if(!a||!z) return 0; let b=hm(z)-hm(a); if(b<=0) b+=1440; return b; }
