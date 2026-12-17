@@ -293,6 +293,29 @@ table.icao tbody td.ed,table.icao tbody td.fx{box-shadow:none}
 .mpleg i{display:inline-block;vertical-align:middle;margin-right:5px}
 .mpleg i.ln{width:18px;height:3px;background:var(--s1);border-radius:2px}
 .mpleg i.dt{width:11px;height:11px;border-radius:50%;background:var(--s2);border:2px solid var(--surface);box-sizing:border-box}
+
+.kmk{border:0;text-align:left;cursor:pointer;font:inherit;color:inherit;position:relative}
+.kmk:hover,.kmk:focus-visible{background:var(--surface2)}
+.kmk .chev{font-style:normal;color:var(--s2);font-weight:700;margin-left:2px}
+.kmh{order:3;font-size:12.5px;color:var(--s2);margin-top:4px;font-weight:500}
+.kmbox{width:min(680px,100%)}
+.kmhero{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px}
+.kmbig{font:600 44px/1 var(--cond);font-variant-numeric:tabular-nums;color:var(--s2)}
+.kmu{font-size:15px;color:var(--fg2)}
+.kmsvg{width:100%;height:auto;max-height:290px;display:block;background:var(--surface2);border-radius:12px;margin:8px 0}
+.kmlb{font:500 11px var(--font);fill:var(--fg3)}
+.kmcap{font-size:13px;color:var(--fg3);margin:4px 0 10px}
+.kmlead{font-size:16px;margin:8px 0 10px}
+.kmrows{display:flex;flex-direction:column;gap:2px}
+.kmr{display:grid;grid-template-columns:minmax(108px,32%) 1fr minmax(96px,30%);gap:10px;align-items:center;padding:6px 6px;border-radius:8px;font-size:14px}
+.kmr .kn{display:flex;flex-direction:column;font-weight:600;line-height:1.15}.kmr .kn small{font-weight:400;font-size:11.5px;color:var(--fg3)}
+.kmr .kb{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}.kmr .kb i{display:block;height:100%;border-radius:5px;background:var(--s1);opacity:.4}
+.kmr.got .kb i{opacity:1}.kmr.you{background:color-mix(in srgb,var(--s2) 14%,transparent)}.kmr.you .kb i{background:var(--s2);opacity:1}
+.kmr .kv{text-align:right;font-variant-numeric:tabular-nums;color:var(--fg2);font-size:13px}.kmr .okk{color:var(--ok);font-weight:600}
+@media(max-width:560px){.kmr{grid-template-columns:84px 1fr 96px;gap:8px;font-size:13px}.kmbig{font-size:36px}}
+.kmfacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.kmfacts div{background:var(--surface2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.kmfacts b{font:600 22px var(--cond);font-variant-numeric:tabular-nums}.kmfacts span{font-size:12px;color:var(--fg3);line-height:1.25}
 </style>
 
 <header class="top"><div class="in">
@@ -948,9 +971,10 @@ function mpUpdate(){ MPD=mpData();
   const top=MPD.apt.slice(0,10), cs={}; MPD.apt.forEach(a=>{ cs[a.cc]=(cs[a.cc]||0)+a.n; });
   const ct=Object.entries(cs).sort((a,b)=>b[1]-a[1]).slice(0,8);
   const kp=(v,k)=>`<div class="kpi"><span class="k">${k}</span><span class="v">${v}</span></div>`;
-  $('#mp-st').innerHTML=`<div class="kpis" style="grid-template-columns:repeat(2,1fr)">${kp(MPD.apt.length.toLocaleString('it-IT'),'Aeroporti')}${kp(MPD.cc.size,'Paesi')}${kp(MPD.rt.length.toLocaleString('it-IT'),'Rotte diverse')}${kp(Math.round(MPD.km).toLocaleString('it-IT'),'Km in linea d’aria')}</div>
+  $('#mp-st').innerHTML=`<div class="kpis" style="grid-template-columns:repeat(2,1fr)">${kp(MPD.apt.length.toLocaleString('it-IT'),'Aeroporti')}${kp(MPD.cc.size,'Paesi')}${kp(MPD.rt.length.toLocaleString('it-IT'),'Rotte diverse')}<button type="button" class="kpi kmk" id="mp-km" aria-label="Apri: quanto sei andato lontano"><span class="k">Km in linea d’aria <i class="chev">›</i></span><span class="v">${Math.round(MPD.km).toLocaleString('it-IT')}</span><span class="kmh">Tocca per vedere dove arrivi</span></button></div>
   <div class="grid2"><div class="card"><h2>Aeroporti più frequenti</h2>${hbars(top.map(a=>({l:a.code||a.name.slice(0,4),v:a.n,txt:a.n.toLocaleString('it-IT')+' voli'})))}</div>
   <div class="card"><h2>Paesi più visitati</h2>${hbars(ct.map(([c,v])=>({l:cName(c),v,txt:v.toLocaleString('it-IT')+' voli'})))}</div></div>`;
+  const kb=$('#mp-km'); if(kb) kb.onclick=kmOpen;
   mpDraw();
 }
 function mpReset(){ mpS.k=1; mpS.rx=-55; mpS.ry=-25; mpS.tx=0; mpS.ty=0; MPSEL=null; const t=$('#mp-tip'); if(t) t.hidden=true; }
@@ -1013,6 +1037,45 @@ function mpBind(){ const c=$('#mp-c'), ptr=new Map(); let moved=0, pd=0;
 }
 try{ new MutationObserver(()=>{ if($('#mappa')&&!$('#mappa').hidden) mpDraw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if($('#mappa')&&!$('#mappa').hidden) mpDraw(); }); }catch(e){}
+/* ---------- quanto lontano ---------- */
+const KM_MILES=[
+  {n:'Luna',d:384400,s:'distanza media'},
+  {n:'Venere',d:38.2e6,s:'punto più vicino'},
+  {n:'Marte',d:54.6e6,s:'punto più vicino'},
+  {n:'Sole',d:149.6e6,s:'distanza media'},
+  {n:'Giove',d:588e6,s:'punto più vicino'},
+  {n:'Saturno',d:1195e6,s:'punto più vicino'},
+  {n:'Nettuno',d:4305e6,s:'punto più vicino'}];
+const nIT=(v,dec)=>v.toLocaleString('it-IT',{maximumFractionDigits:dec==null?0:dec});
+function kmShort(v){ return v>=1e9?nIT(v/1e9,2)+' miliardi di km':v>=1e6?nIT(v/1e6,1)+' milioni di km':nIT(v)+' km'; }
+function kmOpen(){ const K=MPD?MPD.km:0; let box=$('#kmbox');
+  if(!box){ box=document.createElement('div'); box.className='modal'; box.id='kmbox'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Quanto sei andato lontano'); document.body.appendChild(box);
+    box.addEventListener('click',e=>{ if(e.target===box||e.target.closest('[data-kmclose]')) box.hidden=true; });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!box.hidden) box.hidden=true; }); }
+  const tx=[mpF.y,mpF.t].filter(Boolean).join(' · ')||'Tutto il logbook';
+  const sc=200/1.496e8, ex=244, cy=130, sx=44, ring=Math.max(2.5,K*sc);
+  const orb=[['Mercurio',.387],['Venere',.723],['Terra',1],['Marte',1.524]];
+  const svg=`<svg class="kmsvg" viewBox="0 0 420 260" role="img" aria-label="La Terra con un cerchio che indica quanto lontano sei andato, rispetto alle orbite dei pianeti interni">
+    ${orb.map(([n,a])=>`<circle cx="${sx}" cy="${cy}" r="${a*200}" fill="none" stroke="var(--line2)" stroke-width="1"/><text x="${sx+a*200}" y="${cy+(n==='Terra'?30:16)}" text-anchor="middle" class="kmlb">${n}</text>`).join('')}
+    <line x1="${sx}" y1="${cy}" x2="${ex}" y2="${cy}" stroke="var(--fg3)" stroke-width="1" stroke-dasharray="3 4"/>
+    <circle cx="${sx}" cy="${cy}" r="10" fill="#E3A93B"/><text x="${sx}" y="${cy-18}" text-anchor="middle" class="kmlb">Sole</text>
+    <circle cx="${ex}" cy="${cy}" r="${ring}" fill="color-mix(in srgb,var(--s2) 22%,transparent)" stroke="var(--s2)" stroke-width="1.6"/>
+    <circle cx="${ex}" cy="${cy}" r="3.4" fill="var(--s1)" stroke="var(--surface)" stroke-width="1.5"/></svg>`;
+  const items=KM_MILES.map(m=>Object.assign({},m)); items.push({n:'Tu',d:Math.max(K,1),you:true}); items.sort((a,b)=>a.d-b.d);
+  const pos=d=>Math.max(3,Math.min(100,(Math.log10(Math.max(d,1))-5)/5*100));
+  const rows=items.map(m=>{ const got=m.d<=K, w=pos(m.d);
+    const right=m.you?`<b>${kmShort(K)}</b>`:got?`<span class="okk">✓ superata</span>`:`<span>mancano ${kmShort(m.d-K)}</span>`;
+    return `<div class="kmr${m.you?' you':''}${got||m.you?' got':''}"><span class="kn">${m.n}${m.s?`<small>${m.s} · ${kmShort(m.d)}</small>`:''}</span><span class="kb"><i style="width:${w}%"></i></span><span class="kv">${right}</span></div>`; }).join('');
+  const next=KM_MILES.find(m=>m.d>K);
+  const lead=next?`Prossima tappa: <b>${next.n}</b>, a ${kmShort(next.d)}. Sei al ${nIT(100*K/next.d,0)}% del tragitto.`:'Hai superato in linea d’aria tutti i corpi elencati.';
+  box.hidden=false;
+  box.innerHTML=`<div class="mbox kmbox"><div class="mhead"><b>Quanto sei andato lontano</b><button class="btn small" type="button" data-kmclose>Chiudi</button></div>
+    <div class="kmhero"><span class="kmbig">${nIT(K)}</span><span class="kmu">km in linea d’aria</span><span class="muted">${esc(tx)}</span></div>
+    ${svg}<p class="kmcap">Le orbite dei pianeti interni. Il cerchio arancione è la tua distanza attorno alla Terra. A questa scala l’orbita della Luna sta dentro il puntino blu della Terra.</p>
+    <p class="kmlead">${lead}</p><div class="kmrows">${rows}</div>
+    <div class="kmfacts"><div><b>${nIT(K/384400,1)}</b><span>volte la distanza Terra–Luna</span></div><div><b>${nIT(K/40075,0)}</b><span>giri della Terra all’equatore</span></div><div><b>${nIT(K/299792.458,1)} s</b><span>il tempo che la luce impiega a farli</span></div></div>
+    <p class="muted" style="font-size:12.5px;margin:12px 0 0">Somma delle distanze in linea d’aria tra gli aeroporti di ogni tratta. I km realmente volati sono di più. Scala della barra: logaritmica.</p></div>`;
+}
 function renderStats(){
   STR=statRows();
   const yrs=[...new Set(STR.map(r=>r.iso.slice(0,4)))].sort().reverse();
