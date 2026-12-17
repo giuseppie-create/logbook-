@@ -304,6 +304,9 @@ table.icao tbody td.ed,table.icao tbody td.fx{box-shadow:none}
 .kmu{font-size:15px;color:var(--fg2)}
 .kmsvg{width:100%;height:auto;max-height:290px;display:block;background:var(--surface2);border-radius:12px;margin:8px 0}
 .kmlb{font:500 11px var(--font);fill:var(--fg3)}
+.kmyou{font:600 12px var(--font);fill:var(--s2);paint-order:stroke;stroke:var(--surface2);stroke-width:3px;stroke-linejoin:round}
+.kmpt{fill:var(--fg3);stroke:var(--surface2);stroke-width:2}
+.kmstrip{max-height:110px}
 .kmcap{font-size:13px;color:var(--fg3);margin:4px 0 10px}
 .kmlead{font-size:16px;margin:8px 0 10px}
 .kmrows{display:flex;flex-direction:column;gap:2px}
@@ -1053,14 +1056,25 @@ function kmOpen(){ const K=MPD?MPD.km:0; let box=$('#kmbox');
     box.addEventListener('click',e=>{ if(e.target===box||e.target.closest('[data-kmclose]')) box.hidden=true; });
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!box.hidden) box.hidden=true; }); }
   const tx=[mpF.y,mpF.t].filter(Boolean).join(' · ')||'Tutto il logbook';
-  const sc=200/1.496e8, ex=244, cy=130, sx=44, ring=Math.max(2.5,K*sc);
+  const PL='M11 0L3-1.6-1-9h-3l1.6 7.4-5.6.2-2-2.6h-1.6l1.2 4-1.2 4h1.6l2-2.6 5.6.2L-4 9h3L3 1.6z', sc=200/1.496e8, ex=244, cy=130, sx=44, ring=Math.max(2.5,K*sc);
   const orb=[['Mercurio',.387],['Venere',.723],['Terra',1],['Marte',1.524]];
   const svg=`<svg class="kmsvg" viewBox="0 0 420 260" role="img" aria-label="La Terra con un cerchio che indica quanto lontano sei andato, rispetto alle orbite dei pianeti interni">
     ${orb.map(([n,a])=>`<circle cx="${sx}" cy="${cy}" r="${a*200}" fill="none" stroke="var(--line2)" stroke-width="1"/><text x="${sx+a*200}" y="${cy+(n==='Terra'?30:16)}" text-anchor="middle" class="kmlb">${n}</text>`).join('')}
     <line x1="${sx}" y1="${cy}" x2="${ex}" y2="${cy}" stroke="var(--fg3)" stroke-width="1" stroke-dasharray="3 4"/>
     <circle cx="${sx}" cy="${cy}" r="10" fill="#E3A93B"/><text x="${sx}" y="${cy-18}" text-anchor="middle" class="kmlb">Sole</text>
     <circle cx="${ex}" cy="${cy}" r="${ring}" fill="color-mix(in srgb,var(--s2) 22%,transparent)" stroke="var(--s2)" stroke-width="1.6"/>
-    <circle cx="${ex}" cy="${cy}" r="3.4" fill="var(--s1)" stroke="var(--surface)" stroke-width="1.5"/></svg>`;
+    <circle cx="${ex}" cy="${cy}" r="3.4" fill="var(--s1)" stroke="var(--surface)" stroke-width="1.5"/>
+    <path d="${PL}" transform="translate(${ex-ring} ${cy}) rotate(180) scale(1.1)" fill="var(--s2)" stroke="var(--surface)" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"/>
+    <text x="${ex}" y="${cy-ring-9}" text-anchor="middle" class="kmyou">Sei qui · ${kmShort(K).replace(' di km',' km')}</text></svg>`;
+  const SUN=1.496e8, X0=26, X1=394, xp=d=>X0+(X1-X0)*Math.min(1,d/SUN), xy=xp(K);
+  const pin=(d,lab,up,cls)=>`<circle cx="${xp(d)}" cy="46" r="4.2" class="${cls||'kmpt'}"/><text x="${xp(d)}" y="${up?30:68}" text-anchor="${d>=SUN?'end':d===0?'start':'middle'}" class="kmlb">${lab}</text>`;
+  const strip=`<svg class="kmsvg kmstrip" viewBox="0 0 420 90" role="img" aria-label="Dalla Terra al Sole in scala lineare, con la tua posizione">
+    <line x1="${X0}" y1="46" x2="${X1}" y2="46" stroke="var(--line2)" stroke-width="2" stroke-dasharray="2 5"/>
+    <line x1="${X0}" y1="46" x2="${xy}" y2="46" stroke="var(--s2)" stroke-width="5" stroke-linecap="round"/>
+    ${pin(0,'Terra',false)}${pin(3.82e7,'Venere',false)}${pin(5.46e7,'Marte',true)}${pin(SUN,'Sole',false)}
+    <path d="${PL}" transform="translate(${xy} 46) scale(1.35)" fill="var(--s2)" stroke="var(--surface)" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"/>
+    <text x="${Math.max(48,Math.min(372,xy))}" y="26" text-anchor="middle" class="kmyou">Tu · ${nIT(100*K/SUN,1)}%</text></svg>
+    <p class="kmcap">Dalla Terra al Sole in scala lineare: l’arancione è la strada che hai fatto. Venere e Marte sono segnati al loro punto più vicino.</p>`;
   const items=KM_MILES.map(m=>Object.assign({},m)); items.push({n:'Tu',d:Math.max(K,1),you:true}); items.sort((a,b)=>a.d-b.d);
   const pos=d=>Math.max(3,Math.min(100,(Math.log10(Math.max(d,1))-5)/5*100));
   const rows=items.map(m=>{ const got=m.d<=K, w=pos(m.d);
@@ -1072,7 +1086,7 @@ function kmOpen(){ const K=MPD?MPD.km:0; let box=$('#kmbox');
   box.innerHTML=`<div class="mbox kmbox"><div class="mhead"><b>Quanto sei andato lontano</b><button class="btn small" type="button" data-kmclose>Chiudi</button></div>
     <div class="kmhero"><span class="kmbig">${nIT(K)}</span><span class="kmu">km in linea d’aria</span><span class="muted">${esc(tx)}</span></div>
     ${svg}<p class="kmcap">Le orbite dei pianeti interni. Il cerchio arancione è la tua distanza attorno alla Terra. A questa scala l’orbita della Luna sta dentro il puntino blu della Terra.</p>
-    <p class="kmlead">${lead}</p><div class="kmrows">${rows}</div>
+    ${strip}<p class="kmlead">${lead}</p><div class="kmrows">${rows}</div>
     <div class="kmfacts"><div><b>${nIT(K/384400,1)}</b><span>volte la distanza Terra–Luna</span></div><div><b>${nIT(K/40075,0)}</b><span>giri della Terra all’equatore</span></div><div><b>${nIT(K/299792.458,1)} s</b><span>il tempo che la luce impiega a farli</span></div></div>
     <p class="muted" style="font-size:12.5px;margin:12px 0 0">Somma delle distanze in linea d’aria tra gli aeroporti di ogni tratta. I km realmente volati sono di più. Scala della barra: logaritmica.</p></div>`;
 }
