@@ -454,12 +454,10 @@ table.icao tbody td.ed,table.icao tbody td.fx{box-shadow:none}
       </div>
     </div>
     <details class="card sect" id="syncbox"><summary>Sincronizzazione iPad e telefono <small id="sync-pill"></small></summary><div>
-      <div id="sync-off"><p class="muted" style="margin:0 0 10px;font-size:13px;line-height:1.45">Accedi con lo stesso account su ogni dispositivo: i voli e le sessioni aggiunti a mano compaiono su tutti. Funziona anche offline, si allinea quando torna la rete. Le foto restano sul dispositivo.</p>
-        <div class="grid2"><label class="f">Email<input id="sy-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
-        <label class="f">Password<input id="sy-pw" type="password" autocomplete="current-password"></label></div>
-        <div class="exrow" style="margin-top:10px"><button class="btn small primary" id="sy-in" type="button">Accedi</button></div></div>
+      <div id="sync-off"><p class="muted" style="margin:0;font-size:13px;line-height:1.45">Non è ancora attiva su questo dispositivo. Serve il file dati aggiornato: in "Dati sul dispositivo" scegli "Sostituisci con un nuovo file…" e seleziona il nuovo logbook-data.json. Una volta sola, poi niente password.</p></div>
       <div id="sync-on" hidden><p id="sy-info" style="color:var(--fg2);font-size:13px;line-height:1.45;margin:0 0 10px"></p>
-        <div class="exrow"><button class="btn small" id="sy-now" type="button">Sincronizza ora</button><button class="btn small" id="sy-out" type="button">Esci</button></div></div>
+        <p class="muted" style="margin:0 0 10px;font-size:13px;line-height:1.45">I voli e le sessioni aggiunti a mano compaiono su tutti i dispositivi con lo stesso file dati. Funziona anche offline. Le foto restano sul dispositivo.</p>
+        <div class="exrow"><button class="btn small" id="sy-now" type="button">Sincronizza ora</button></div></div>
       <p class="nf-msg" id="sy-msg" role="status"></p></div></details>
     <details class="card sect"><summary>Importa voli dal report EK</summary><div>
 <p class="muted" style="margin-top:0">Incolla le righe del Flight Time Report (anche solo quelle nuove) oppure scegli il file. Ogni riga viene controllata prima di entrare nel logbook, e notte e giorno sono calcolati da orari e rotta.</p>
@@ -1360,45 +1358,39 @@ $('#ph-share').addEventListener('click',async()=>{ const f=extra[phTarget]; cons
   if(!files.length) return;
   if(navigator.canShare&&navigator.canShare({files})){ try{ await navigator.share({files,title:'Foto volo'}); }catch(e){} }
   else files.forEach(file=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }); });
-/* ---------- sincronizzazione tra dispositivi ---------- */
+/* ---------- sincronizzazione tra dispositivi (chiave nel file dati) ---------- */
 const SB_URL='https://gfebnjxqhkabdkgddkny.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdmZWJuanhxaGthYmRrZ2Rka255Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5MTQ5MjcsImV4cCI6MjEwNjQ5MDkyN30.fQhxPalSFeccIiSOC-BzpyVLDDlcpcyz2CxX7qfn_A4';
 let sy=store.get('lb_sync',null)||{}, syBusy=false, syApplying=false, syTimer=null, syAgain=false;
+const syKey=()=>(typeof DATA_META!=='undefined'&&DATA_META&&DATA_META.sync&&DATA_META.sync.key)||'';
 const syCanon=o=>o===null||typeof o!=='object'?JSON.stringify(o===undefined?null:o):Array.isArray(o)?'['+o.map(syCanon).join(',')+']':'{'+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+syCanon(o[k])).join(',')+'}';
 const syH=s=>{ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return h; };
 const syStrip=f=>{ const o=Object.assign({},f); delete o.ph; return o; };
 const sKey=s=>s.d+'|'+s.type;
 function sySave(){ store.set('lb_sync',sy); syPill(); }
 function syMsg(t,c){ const m=$('#sy-msg'); if(m){ m.textContent=t||''; m.className='nf-msg'+(c?' '+c:''); } }
-function syPill(){ const on=!!sy.rt; const p=$('#sync-pill'); if(!p) return;
+function syPill(){ const on=!!syKey(); const p=$('#sync-pill'); if(!p) return;
   p.innerHTML=on?(syBusy?'<span class="pill warn">sincronizzo…</span>':sy.err?'<span class="pill bad">da riprovare</span>':'<span class="pill ok">attiva</span>'):'<span class="pill">non attiva</span>';
   $('#sync-off').hidden=on; $('#sync-on').hidden=!on;
   const i=$('#sy-info'); if(i&&on){ const n=Object.values(sy.idx||{}).filter(e=>!e.del).length; const t=sy.last?new Date(sy.last).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'mai';
-    i.innerHTML=`Collegato come <b>${esc(sy.email||'')}</b>. ${n} elementi sincronizzati. Ultimo allineamento: <b>${t}</b>.`; } }
-async function syAuth(grant,body){
-  const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok){ const e=new Error(j.error_description||j.msg||j.message||('errore '+r.status)); e.status=r.status; throw e; }
-  sy.at=j.access_token; sy.rt=j.refresh_token; sy.exp=Date.now()+(j.expires_in||3600)*1000; if(j.user&&j.user.id) sy.uid=j.user.id; sySave(); return j; }
-async function syToken(){ if(!sy.rt) throw new Error('non collegato'); if(!sy.at||Date.now()>(sy.exp||0)-60000) await syAuth('refresh_token',{refresh_token:sy.rt}); return sy.at; }
-async function syReq(method,path,body,hdr){
-  const t=await syToken();
-  const r=await fetch(SB_URL+'/rest/v1/'+path,{method,headers:Object.assign({apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},hdr||{}),body:body?JSON.stringify(body):undefined});
+    i.innerHTML=`Attiva, senza password. ${n} elementi sincronizzati. Ultimo allineamento: <b>${t}</b>.`; } }
+async function syRpc(fn,body){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok){ const x=await r.text().catch(()=>''); const e=new Error('server '+r.status+' '+x.slice(0,140)); e.status=r.status; throw e; }
-  return r.status===204?null:r.json().catch(()=>null); }
+  return r.json().catch(()=>null); }
 function syLocal(){ const m=new Map(); extra.forEach(f=>m.set('f|'+fkey(f),{kind:'flight',item:syStrip(f)})); extraSims.forEach(s=>m.set('s|'+sKey(s),{kind:'sim',item:s})); return m; }
 async function syncNow(){
-  if(!sy.rt) return; if(syBusy){ syAgain=true; return; }
+  const KEY=syKey(); if(!KEY) return; if(syBusy){ syAgain=true; return; }
   if(!navigator.onLine){ syMsg('Senza rete: mi allineo appena torna.',''); return; }
+  const kh=KEY.slice(0,12); if(sy.kh!==kh) sy={kh};
   syBusy=true; syPill(); let down=0, up=0;
   try{
     sy.idx=sy.idx||{}; const now=Date.now();
     const loc=syLocal();
     loc.forEach((v,k)=>{ const h=syH(syCanon(v.item)), e=sy.idx[k]; if(!e||e.del||e.h!==h) sy.idx[k]={h,u:now,p:false,del:false,kind:v.kind}; });
     Object.keys(sy.idx).forEach(k=>{ const e=sy.idx[k]; if(!loc.has(k)&&!e.del) sy.idx[k]={h:0,u:now,p:false,del:true,kind:e.kind}; });
-    // scarico le novità dal server
-    let cur=sy.cur||'', go=true, changed=false;
+    let cur=sy.cur||null, go=true, changed=false;
     while(go){
-      const rows=await syReq('GET','logbook_sync?select=kind,rkey,data,deleted,u,srv&order=srv.asc&limit=500'+(cur?'&srv=gt.'+encodeURIComponent(cur):''));
+      const rows=await syRpc('lb_pull',{p_key:KEY,p_cursor:cur,p_limit:500});
       if(!rows||!rows.length) break;
       rows.forEach(r=>{ cur=r.srv; const k=(r.kind==='flight'?'f|':'s|')+r.rkey, e=sy.idx[k]; if(e&&r.u<=e.u) return;
         syApplying=true;
@@ -1412,36 +1404,25 @@ async function syncNow(){
     sy.cur=cur;
     if(changed){ syApplying=true; saveExtras(); rebuild(); initFilters(); renderSpan(); renderNfList(); renderSims(); }
     syApplying=false;
-    // invio le modifiche locali
     const loc2=syLocal(), out=[], keys=[];
     Object.entries(sy.idx).forEach(([k,e])=>{ if(e.p) return; const rkey=k.slice(2);
-      if(e.del){ out.push({user_id:sy.uid,kind:e.kind,rkey,data:null,deleted:true,u:e.u}); keys.push([k,e.u]); }
-      else{ const v=loc2.get(k); if(!v) return; out.push({user_id:sy.uid,kind:e.kind,rkey,data:v.item,deleted:false,u:e.u}); keys.push([k,e.u]); } });
+      if(e.del){ out.push({kind:e.kind,rkey,data:null,deleted:true,u:e.u}); keys.push([k,e.u]); }
+      else{ const v=loc2.get(k); if(!v) return; out.push({kind:e.kind,rkey,data:v.item,deleted:false,u:e.u}); keys.push([k,e.u]); } });
     for(let i=0;i<out.length;i+=100){
-      await syReq('POST','logbook_sync?on_conflict=user_id,kind,rkey',out.slice(i,i+100),{Prefer:'resolution=merge-duplicates,return=minimal'});
+      await syRpc('lb_push',{p_key:KEY,p_rows:out.slice(i,i+100)});
       keys.slice(i,i+100).forEach(([k,u])=>{ if(sy.idx[k]&&sy.idx[k].u===u) sy.idx[k].p=true; }); up+=Math.min(100,out.length-i); }
     sy.last=new Date().toISOString(); sy.err=''; sySave();
     syMsg(down||up?`Allineato: ${down} ricevuti, ${up} inviati.`:'Già tutto allineato.','ok');
   }catch(e){ syApplying=false; sy.err=String(e.message||e);
     const net=e instanceof TypeError||/failed to fetch|network|load failed/i.test(sy.err);
-    if(!net&&(e.status===400||e.status===401||/refresh|invalid|expired/i.test(sy.err)&&!/server 5/.test(sy.err))&&!/server (4(?!01)|5)/.test(sy.err)){ sy.at=''; sy.rt=''; syMsg('Accesso scaduto: accedi di nuovo.','bad'); }
-    else syMsg(net?'Senza rete: mi allineo appena torna.':'Non riesco ad allineare ('+sy.err+'). Riprovo più tardi.',net?'':'bad');
+    syMsg(net?'Senza rete: mi allineo appena torna.':'Non riesco ad allineare ('+sy.err+'). Riprovo più tardi.',net?'':'bad');
     sySave(); }
   finally{ syBusy=false; syPill(); if(syAgain){ syAgain=false; setTimeout(syncNow,400); } } }
-function syncSoon(){ if(!sy.rt||syApplying) return; clearTimeout(syTimer); syTimer=setTimeout(syncNow,1500); }
-async function syLogin(){
-  const em=$('#sy-email').value.trim().toLowerCase(), pw=$('#sy-pw').value; if(!em||!pw){ syMsg('Scrivi email e password.','bad'); return; }
-  syMsg('Accedo…',''); $('#sy-in').disabled=true;
-  try{ await syAuth('password',{email:em,password:pw}); sy.email=em; sy.idx=sy.idx||{}; $('#sy-pw').value=''; sySave(); syMsg('Collegato. Mi allineo…','ok'); await syncNow(); }
-  catch(e){ syMsg(/invalid|credentials/i.test(e.message)?'Email o password non corrette.':(e instanceof TypeError?'Senza rete: riprova quando sei online.':'Accesso non riuscito: '+e.message),'bad'); }
-  finally{ $('#sy-in').disabled=false; } }
+function syncSoon(){ if(!syKey()||syApplying) return; clearTimeout(syTimer); syTimer=setTimeout(syncNow,1500); }
 function syInit(){
-  $('#sy-in').addEventListener('click',syLogin); $('#sy-pw').addEventListener('keydown',e=>{ if(e.key==='Enter') syLogin(); });
   $('#sy-now').addEventListener('click',()=>{ syMsg('',''); syncNow(); });
-  $('#sy-out').addEventListener('click',()=>{ sy={email:sy.email}; store.set('lb_sync',sy); syPill(); syMsg('Scollegato. I voli restano su questo dispositivo.','ok'); });
-  if(sy.email) $('#sy-email').value=sy.email;
   window.addEventListener('online',()=>syncSoon()); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syncSoon(); });
-  syPill(); if(sy.rt) setTimeout(syncNow,800); }
+  syPill(); if(syKey()) setTimeout(syncNow,800); }
 /* ---------- backup ---------- */
 const bkSig=()=>{ const s=JSON.stringify([extra,extraSims]); let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return h; };
 function saveExtras(){ store.set('lb_extra',extra); store.set('lb_sims',extraSims);
