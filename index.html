@@ -418,7 +418,7 @@ table.icao tbody td.ed,table.icao tbody td.fx{box-shadow:none}
         </div>
         <p class="nf-auto" id="nf-auto">Inserisci gli orari: equipaggio, ruolo, notte e tempo li calcolo io.</p>
         <div class="f" id="nf-crewwrap"><span id="nf-crewhead">Equipaggio (facoltativo)</span><div id="nf-crewrows"></div></div>
-        <div class="f phrow"><span>Foto (facoltative)</span>
+        <div class="f phrow"><span>Foto (facoltative, si cancellano dopo il salvataggio)</span>
           <div class="exrow"><button class="btn small" id="ph-v" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Voyage report</button><button class="btn small" id="ph-a" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Report aereo</button></div>
           <div class="phthumbs" id="nf-photos"></div>
           <input type="file" id="ph-in" accept="image/*" multiple hidden></div>
@@ -453,6 +453,14 @@ table.icao tbody td.ed,table.icao tbody td.fx{box-shadow:none}
         </div>
       </div>
     </div>
+    <details class="card sect" id="syncbox"><summary>Sincronizzazione iPad e telefono <small id="sync-pill"></small></summary><div>
+      <div id="sync-off"><p class="muted" style="margin:0 0 10px;font-size:13px;line-height:1.45">Accedi con lo stesso account su ogni dispositivo: i voli e le sessioni aggiunti a mano compaiono su tutti. Funziona anche offline, si allinea quando torna la rete. Le foto restano sul dispositivo.</p>
+        <div class="grid2"><label class="f">Email<input id="sy-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+        <label class="f">Password<input id="sy-pw" type="password" autocomplete="current-password"></label></div>
+        <div class="exrow" style="margin-top:10px"><button class="btn small primary" id="sy-in" type="button">Accedi</button></div></div>
+      <div id="sync-on" hidden><p id="sy-info" style="color:var(--fg2);font-size:13px;line-height:1.45;margin:0 0 10px"></p>
+        <div class="exrow"><button class="btn small" id="sy-now" type="button">Sincronizza ora</button><button class="btn small" id="sy-out" type="button">Esci</button></div></div>
+      <p class="nf-msg" id="sy-msg" role="status"></p></div></details>
     <details class="card sect"><summary>Importa voli dal report EK</summary><div>
 <p class="muted" style="margin-top:0">Incolla le righe del Flight Time Report (anche solo quelle nuove) oppure scegli il file. Ogni riga viene controllata prima di entrare nel logbook, e notte e giorno sono calcolati da orari e rotta.</p>
         <textarea class="paste" id="paste" placeholder="11-JAN-2017&#9;77W&#9;0714&#9;A6EBK&#9;HRE&#9;LUN&#9;17:02&#9;18:14&#9;1:12&#9;1:12&#9;Y&#9;Y&#9;&#9;Cognome(100001-CA),Nome(100002-FO)"></textarea>
@@ -1187,7 +1195,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- import + SIM ---------- */
 let pending=[];
-function setStoreMsg(){ const ok=store.set('lb_probe',1); $('#storemsg').textContent=ok?'Voli e sessioni aggiunti qui restano nel browser che stai usando.':'Il browser non permette di salvare: i dati aggiunti valgono solo finché la pagina è aperta.'; }
+function setStoreMsg(){ const ok=store.set('lb_probe',1); $('#storemsg').textContent=ok?'Voli e sessioni aggiunti qui restano su questo dispositivo; con la sincronizzazione compaiono anche sugli altri.':'Il browser non permette di salvare: i dati aggiunti valgono solo finché la pagina è aperta.'; }
 function analyze(){
   const lines=$('#paste').value.split(/\r?\n/).filter(l=>/^\s*\d{1,2}-[A-Za-z]{3}-\d{4}/.test(l));
   const have=new Set(allFlights.map(fkey)); const seen=new Set(); pending=[]; let nNew=0,nDup=0,nErr=0,nUpd=0;
@@ -1284,13 +1292,12 @@ $('#nf-add').addEventListener('click',()=>{
   const f={d,ac:$('#nf-ac').value,flt:flt.replace(/^(\d+)/,m=>m.padStart(4,'0')),reg:$('#nf-reg').value.trim().toUpperCase(),from,to,atd,ata,block,stick,ca,
     tof:$('#nf-tof').checked?1:0,ldf:$('#nf-ldf').checked?1:0,sdc:$('#nf-sdc').value.trim().toUpperCase(),
     pic:ca?ME_NAME:capName,crew:others.join('; '),man:1,duty:(ca&&n>2)?$('#nf-duty').value:''};
-  if(nfPhotos.length){ f.ph=nfPhotos.slice(); }
   if(f.duty==='aug'){ f.tof=0; f.ldf=0; }
   const nc=nightCalc(f); f.night=nc.night; f.ton=nc.ton?1:0; f.ldn=nc.ldn?1:0; f.apOk=nc.ok;
   const have=new Set(allFlights.map(fkey)); if(have.has(fkey(f))){ nfMsg('Questo volo è già nel logbook.','bad'); return; }
-  extra=extra.concat([f]); nfPhotos=[]; nfThumbs(); saveExtras(); rebuild(); initFilters(); renderSpan(); renderNfList();
+  extra=extra.concat([f]); const oldPh=nfPhotos; nfPhotos=[]; oldPh.forEach(p=>PH.del(p.id)); nfThumbs(); saveExtras(); rebuild(); initFilters(); renderSpan(); renderNfList();
   nfMsg(`Aggiunto: ${flightNo(f)} ${icao(from)}–${icao(to)}, block ${fmt(block)}, ${n} piloti, ${ca&&n>2?(cmdK(f)?'comandante designato, ':'rinforzo, '):''}loggato ${fmt(seatT(block,n,stick,f.sdc,cmdK(f)))}, notte ${fmt(f.night)}${nc.ok?'':' (aeroporto non in elenco: notte stimata con regola UTC)'}. Il logbook ora arriva a ${pagesAll[pagesAll.length-1].n}B.`,'ok');
-  ['nf-flt','nf-reg','nf-atd','nf-ata','nf-stick','nf-sdc'].forEach(id=>{ $('#'+id).value=''; }); ['nf-from','nf-to'].forEach(id=>{ $('#'+id).dataset.t=''; }); $('#nf-oca').checked=true; $('#nf-tof').checked=true; $('#nf-ldf').checked=true; $('#nf-duty').value=''; crewState.length=0; nfToggle();
+  ['nf-flt','nf-reg','nf-atd','nf-ata','nf-stick','nf-sdc'].forEach(id=>{ $('#'+id).value=''; }); ['nf-from','nf-to'].forEach(id=>{ $('#'+id).dataset.t=''; }); $('#nf-oca').checked=true; $('#nf-tof').checked=true; $('#nf-ldf').checked=true; $('#nf-duty').value=''; crewState.length=0; nfToggle(); ['nf-date','nf-n','nf-from','nf-to'].forEach(id=>{ $('#'+id).value=''; }); nfToggle(); nfDraftClear();
 });
 /* ---------- foto (Voyage report e report aereo) ---------- */
 const PK={v:'Voyage report',a:'Report aereo'};
@@ -1317,7 +1324,23 @@ async function phThumbs(box,list,rm){
   box.innerHTML=h||'<span class="muted" style="font-size:13px">Nessuna foto.</span>';
   box.querySelectorAll('[data-rmph]').forEach(b=>b.addEventListener('click',()=>rm(b.dataset.rmph)));
 }
-function nfThumbs(){ const box=$('#nf-photos'); if(!nfPhotos.length){ box.innerHTML=''; return; } phThumbs(box,nfPhotos,id=>{ PH.del(id); nfPhotos=nfPhotos.filter(p=>p.id!==id); nfThumbs(); }); }
+function nfThumbs(){ nfDraftSoon(); const box=$('#nf-photos'); if(!nfPhotos.length){ box.innerHTML=''; return; } phThumbs(box,nfPhotos,id=>{ PH.del(id); nfPhotos=nfPhotos.filter(p=>p.id!==id); nfThumbs(); }); }
+/* bozza del volo: resta salvata finché non premi Aggiungi */
+const NF_IDS=['nf-date','nf-flt','nf-from','nf-to','nf-atd','nf-ata','nf-ac','nf-reg','nf-role','nf-n','nf-stick','nf-sdc','nf-duty'], NF_CK=['nf-tof','nf-ldf','nf-oca'];
+let nfDT=null;
+function nfDraftClear(){ clearTimeout(nfDT); store.set('lb_draft',null); }
+function nfDraftSave(){ try{ clearTimeout(nfDT);
+  const o={v:{},c:{},crew:Array.from(crewState,s=>s?{name:s.name||'',role:s.role||''}:{}),ph:nfPhotos};
+  NF_IDS.forEach(i=>{ o.v[i]=$('#'+i).value; }); NF_CK.forEach(i=>{ o.c[i]=$('#'+i).checked; });
+  const empty=['nf-date','nf-flt','nf-from','nf-to','nf-atd','nf-ata','nf-reg','nf-stick'].every(i=>!o.v[i])&&!nfPhotos.length&&!o.crew.some(s=>s.name);
+  store.set('lb_draft',empty?null:o); }catch(e){} }
+function nfDraftSoon(){ clearTimeout(nfDT); nfDT=setTimeout(nfDraftSave,300); }
+function nfDraftLoad(){ try{ const o=store.get('lb_draft',null); if(!o) return;
+  NF_IDS.forEach(i=>{ if(o.v&&o.v[i]!=null) $('#'+i).value=o.v[i]; }); NF_CK.forEach(i=>{ if(o.c&&o.c[i]!=null) $('#'+i).checked=!!o.c[i]; });
+  crewState.length=0; (o.crew||[]).forEach(s=>crewState.push(s)); nfPhotos=o.ph||[];
+  nfToggle(); nfThumbs(); nfMsg('Ho ripreso il volo che stavi inserendo.','ok'); }catch(e){} }
+$('#newflight').addEventListener('input',nfDraftSoon); $('#newflight').addEventListener('change',nfDraftSoon);
+window.addEventListener('pagehide',nfDraftSave); document.addEventListener('visibilitychange',()=>{ if(document.hidden) nfDraftSave(); });
 let phKind='v', phTarget=null; // phTarget: null = modulo, numero = voli in extra
 function phPick(kind,input){ phKind=kind; input.value=''; input.click(); }
 $('#ph-v').addEventListener('click',()=>phPick('v',$('#ph-in')));
@@ -1337,10 +1360,92 @@ $('#ph-share').addEventListener('click',async()=>{ const f=extra[phTarget]; cons
   if(!files.length) return;
   if(navigator.canShare&&navigator.canShare({files})){ try{ await navigator.share({files,title:'Foto volo'}); }catch(e){} }
   else files.forEach(file=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }); });
+/* ---------- sincronizzazione tra dispositivi ---------- */
+const SB_URL='https://gfebnjxqhkabdkgddkny.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdmZWJuanhxaGthYmRrZ2Rka255Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5MTQ5MjcsImV4cCI6MjEwNjQ5MDkyN30.fQhxPalSFeccIiSOC-BzpyVLDDlcpcyz2CxX7qfn_A4';
+let sy=store.get('lb_sync',null)||{}, syBusy=false, syApplying=false, syTimer=null, syAgain=false;
+const syCanon=o=>o===null||typeof o!=='object'?JSON.stringify(o===undefined?null:o):Array.isArray(o)?'['+o.map(syCanon).join(',')+']':'{'+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+syCanon(o[k])).join(',')+'}';
+const syH=s=>{ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return h; };
+const syStrip=f=>{ const o=Object.assign({},f); delete o.ph; return o; };
+const sKey=s=>s.d+'|'+s.type;
+function sySave(){ store.set('lb_sync',sy); syPill(); }
+function syMsg(t,c){ const m=$('#sy-msg'); if(m){ m.textContent=t||''; m.className='nf-msg'+(c?' '+c:''); } }
+function syPill(){ const on=!!sy.rt; const p=$('#sync-pill'); if(!p) return;
+  p.innerHTML=on?(syBusy?'<span class="pill warn">sincronizzo…</span>':sy.err?'<span class="pill bad">da riprovare</span>':'<span class="pill ok">attiva</span>'):'<span class="pill">non attiva</span>';
+  $('#sync-off').hidden=on; $('#sync-on').hidden=!on;
+  const i=$('#sy-info'); if(i&&on){ const n=Object.values(sy.idx||{}).filter(e=>!e.del).length; const t=sy.last?new Date(sy.last).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'mai';
+    i.innerHTML=`Collegato come <b>${esc(sy.email||'')}</b>. ${n} elementi sincronizzati. Ultimo allineamento: <b>${t}</b>.`; } }
+async function syAuth(grant,body){
+  const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ const e=new Error(j.error_description||j.msg||j.message||('errore '+r.status)); e.status=r.status; throw e; }
+  sy.at=j.access_token; sy.rt=j.refresh_token; sy.exp=Date.now()+(j.expires_in||3600)*1000; if(j.user&&j.user.id) sy.uid=j.user.id; sySave(); return j; }
+async function syToken(){ if(!sy.rt) throw new Error('non collegato'); if(!sy.at||Date.now()>(sy.exp||0)-60000) await syAuth('refresh_token',{refresh_token:sy.rt}); return sy.at; }
+async function syReq(method,path,body,hdr){
+  const t=await syToken();
+  const r=await fetch(SB_URL+'/rest/v1/'+path,{method,headers:Object.assign({apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},hdr||{}),body:body?JSON.stringify(body):undefined});
+  if(!r.ok){ const x=await r.text().catch(()=>''); const e=new Error('server '+r.status+' '+x.slice(0,140)); e.status=r.status; throw e; }
+  return r.status===204?null:r.json().catch(()=>null); }
+function syLocal(){ const m=new Map(); extra.forEach(f=>m.set('f|'+fkey(f),{kind:'flight',item:syStrip(f)})); extraSims.forEach(s=>m.set('s|'+sKey(s),{kind:'sim',item:s})); return m; }
+async function syncNow(){
+  if(!sy.rt) return; if(syBusy){ syAgain=true; return; }
+  if(!navigator.onLine){ syMsg('Senza rete: mi allineo appena torna.',''); return; }
+  syBusy=true; syPill(); let down=0, up=0;
+  try{
+    sy.idx=sy.idx||{}; const now=Date.now();
+    const loc=syLocal();
+    loc.forEach((v,k)=>{ const h=syH(syCanon(v.item)), e=sy.idx[k]; if(!e||e.del||e.h!==h) sy.idx[k]={h,u:now,p:false,del:false,kind:v.kind}; });
+    Object.keys(sy.idx).forEach(k=>{ const e=sy.idx[k]; if(!loc.has(k)&&!e.del) sy.idx[k]={h:0,u:now,p:false,del:true,kind:e.kind}; });
+    // scarico le novità dal server
+    let cur=sy.cur||'', go=true, changed=false;
+    while(go){
+      const rows=await syReq('GET','logbook_sync?select=kind,rkey,data,deleted,u,srv&order=srv.asc&limit=500'+(cur?'&srv=gt.'+encodeURIComponent(cur):''));
+      if(!rows||!rows.length) break;
+      rows.forEach(r=>{ cur=r.srv; const k=(r.kind==='flight'?'f|':'s|')+r.rkey, e=sy.idx[k]; if(e&&r.u<=e.u) return;
+        syApplying=true;
+        if(r.kind==='flight'){ const i=extra.findIndex(f=>fkey(f)===r.rkey);
+          if(r.deleted){ if(i>=0){ (extra[i].ph||[]).forEach(p=>{ try{PH.del(p.id)}catch(x){} }); extra.splice(i,1); changed=true; } }
+          else{ const it=Object.assign({},r.data); if(i>=0&&extra[i].ph) it.ph=extra[i].ph; if(i>=0) extra[i]=it; else extra.push(it); changed=true; } }
+        else{ const i=extraSims.findIndex(s=>sKey(s)===r.rkey);
+          if(r.deleted){ if(i>=0){ extraSims.splice(i,1); changed=true; } } else{ if(i>=0) extraSims[i]=r.data; else extraSims.push(r.data); changed=true; } }
+        sy.idx[k]={h:r.deleted?0:syH(syCanon(r.data)),u:r.u,p:true,del:!!r.deleted,kind:r.kind}; down++; });
+      go=rows.length>=500; }
+    sy.cur=cur;
+    if(changed){ syApplying=true; saveExtras(); rebuild(); initFilters(); renderSpan(); renderNfList(); renderSims(); }
+    syApplying=false;
+    // invio le modifiche locali
+    const loc2=syLocal(), out=[], keys=[];
+    Object.entries(sy.idx).forEach(([k,e])=>{ if(e.p) return; const rkey=k.slice(2);
+      if(e.del){ out.push({user_id:sy.uid,kind:e.kind,rkey,data:null,deleted:true,u:e.u}); keys.push([k,e.u]); }
+      else{ const v=loc2.get(k); if(!v) return; out.push({user_id:sy.uid,kind:e.kind,rkey,data:v.item,deleted:false,u:e.u}); keys.push([k,e.u]); } });
+    for(let i=0;i<out.length;i+=100){
+      await syReq('POST','logbook_sync?on_conflict=user_id,kind,rkey',out.slice(i,i+100),{Prefer:'resolution=merge-duplicates,return=minimal'});
+      keys.slice(i,i+100).forEach(([k,u])=>{ if(sy.idx[k]&&sy.idx[k].u===u) sy.idx[k].p=true; }); up+=Math.min(100,out.length-i); }
+    sy.last=new Date().toISOString(); sy.err=''; sySave();
+    syMsg(down||up?`Allineato: ${down} ricevuti, ${up} inviati.`:'Già tutto allineato.','ok');
+  }catch(e){ syApplying=false; sy.err=String(e.message||e);
+    const net=e instanceof TypeError||/failed to fetch|network|load failed/i.test(sy.err);
+    if(!net&&(e.status===400||e.status===401||/refresh|invalid|expired/i.test(sy.err)&&!/server 5/.test(sy.err))&&!/server (4(?!01)|5)/.test(sy.err)){ sy.at=''; sy.rt=''; syMsg('Accesso scaduto: accedi di nuovo.','bad'); }
+    else syMsg(net?'Senza rete: mi allineo appena torna.':'Non riesco ad allineare ('+sy.err+'). Riprovo più tardi.',net?'':'bad');
+    sySave(); }
+  finally{ syBusy=false; syPill(); if(syAgain){ syAgain=false; setTimeout(syncNow,400); } } }
+function syncSoon(){ if(!sy.rt||syApplying) return; clearTimeout(syTimer); syTimer=setTimeout(syncNow,1500); }
+async function syLogin(){
+  const em=$('#sy-email').value.trim().toLowerCase(), pw=$('#sy-pw').value; if(!em||!pw){ syMsg('Scrivi email e password.','bad'); return; }
+  syMsg('Accedo…',''); $('#sy-in').disabled=true;
+  try{ await syAuth('password',{email:em,password:pw}); sy.email=em; sy.idx=sy.idx||{}; $('#sy-pw').value=''; sySave(); syMsg('Collegato. Mi allineo…','ok'); await syncNow(); }
+  catch(e){ syMsg(/invalid|credentials/i.test(e.message)?'Email o password non corrette.':(e instanceof TypeError?'Senza rete: riprova quando sei online.':'Accesso non riuscito: '+e.message),'bad'); }
+  finally{ $('#sy-in').disabled=false; } }
+function syInit(){
+  $('#sy-in').addEventListener('click',syLogin); $('#sy-pw').addEventListener('keydown',e=>{ if(e.key==='Enter') syLogin(); });
+  $('#sy-now').addEventListener('click',()=>{ syMsg('',''); syncNow(); });
+  $('#sy-out').addEventListener('click',()=>{ sy={email:sy.email}; store.set('lb_sync',sy); syPill(); syMsg('Scollegato. I voli restano su questo dispositivo.','ok'); });
+  if(sy.email) $('#sy-email').value=sy.email;
+  window.addEventListener('online',()=>syncSoon()); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syncSoon(); });
+  syPill(); if(sy.rt) setTimeout(syncNow,800); }
 /* ---------- backup ---------- */
 const bkSig=()=>{ const s=JSON.stringify([extra,extraSims]); let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return h; };
 function saveExtras(){ store.set('lb_extra',extra); store.set('lb_sims',extraSims);
-  try{ if(typeof idb!=='undefined') idb.set('extras',{extra,sims:extraSims,saved:new Date().toISOString()}).catch(()=>{}); }catch(e){} updBackupInfo(); }
+  try{ if(typeof idb!=='undefined') idb.set('extras',{extra,sims:extraSims,saved:new Date().toISOString()}).catch(()=>{}); }catch(e){} updBackupInfo(); syncSoon(); }
 function updBackupInfo(){
   const nF=extra.length, nS=extraSims.length, lb=store.get('lb_backup',null), dirty=(nF+nS)>0&&(!lb||lb.sig!==bkSig());
   const bi=$('#bk-info'); if(!bi) return;
@@ -1411,7 +1516,7 @@ function startApp(files){
   $('#loading').hidden=true;
   const h=(location.hash||'#logbook').slice(1); const t=['logbook','voli','stats','import'].includes(h)?h:'logbook';
   pageIdx=pagesAll.length-1; showTab(t);
-  nfAirports(); nfToggle(); renderNfList(); updBackupInfo();
+  nfAirports(); nfToggle(); nfDraftLoad(); renderNfList(); updBackupInfo(); syInit();
   if(DATA_SRC==='idb'){ $('#devdata').hidden=false; const m=DATA_META||{}; $('#devdata-info').textContent='Dati caricati dal file'+(m.built?' del '+m.built:'')+'. Restano solo su questo dispositivo.'; }
 }
 loadAll().then(async files=>{
